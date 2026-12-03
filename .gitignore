@@ -28,6 +28,3 @@ dist-ssr
 .env.local
 .env.*.local
 
-# Runtime APRS beacon cache (written by aprs-worker.mjs)
-data/
-

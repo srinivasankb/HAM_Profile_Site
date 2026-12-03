@@ -2,33 +2,31 @@
 FROM node:22.13.1-alpine AS build
 WORKDIR /app
 
+# Install dependencies
 COPY package*.json ./
 RUN npm ci
 
+# Copy source and build
 COPY . .
 RUN npm run build
 
-# Production: Caddy serves dist/client; internal Node handles /api/*
+# Production stage
 FROM caddy:2-alpine
+WORKDIR /usr/share/caddy
 
-COPY --from=node:22.13.1-alpine /usr/local/bin/node /usr/local/bin/node
+# Copy the static build from the previous stage
+COPY --from=build /app/dist .
 
-WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/aprs-worker.mjs ./aprs-worker.mjs
-COPY --from=build /app/src/lib/aprs-data-path.mjs ./src/lib/aprs-data-path.mjs
-COPY --from=build /app/node_modules/aprs-parser ./node_modules/aprs-parser
-
-COPY docker/Caddyfile.incontainer /etc/caddy/Caddyfile
-COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-ENV HOST=127.0.0.1
-ENV PORT=4321
-ENV APRS_DATA_DIR=/app/data
-ENV APRS_SERVERS=rotate.aprs2.net,asia.aprs2.net
-ENV APRS_FILTER=p/VU35KB
+# Add a basic Caddy configuration
+RUN printf ":80 {\n\
+    root * /usr/share/caddy\n\
+    file_server\n\
+    encode gzip\n\
+    handle_errors {\n\
+        rewrite * /404.html\n\
+        file_server\n\
+    }\n\
+}" > /etc/caddy/Caddyfile
 
 EXPOSE 80
-
-CMD ["/entrypoint.sh"]
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

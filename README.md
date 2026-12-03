@@ -14,7 +14,6 @@ A high-performance, static-site generated (SSG) portal for **VU35KB** (Srinivasa
 - **Event Roadmap**: Automated event tracker with distance-to-event countdowns, country flags, and "Happening Now" status badges for upcoming HAM meets.
 - **Resource Library**: A curated collection of HAM radio guides, frequency charts, and technical resources.
 - **Maidenhead Grid Explorer**: Interactive tool to visualize grid square boundaries and locate coordinates with "click-to-copy" convenience.
-- **Live APRS Map**: Self-hosted `VU35KB*` tracking from APRS-IS (no aprs.fi); local worker + `/api/aprs.json` + Leaflet embed at `/aprs`.
 - **PWA Ready**: Manifest support and optimized for high-performance experience on all devices.
 - **Responsive Design**: Modern, high-density layout featuring elegant desktop and mobile navigation.
 - **Privacy First**: License validity simplified for privacy; visit tracking via Plausible Analytics.
@@ -165,46 +164,7 @@ You can add new menu items by providing a name, path, and icon.
    npm run build
    ```
 
-4. **Live APRS on a VPS** (run the collector beside the Astro Node server):
-   ```bash
-   # APRS-IS filter must be prefix p/VU35KB (buddy b/VU35KB does not match VU35KB-13).
-   # Worker listens on rotate.aprs2.net + asia.aprs2.net; shack beacon ~every 15 min.
-   # Terminal / process 1: ingest from APRS-IS into ./data/vu35kb-beacons.json
-   npm run aprs:worker
-
-   # Terminal / process 2: SSR build with /api/aprs.json (requires @astrojs/node)
-   npm run build && node ./dist/server/entry.mjs
-   ```
-
-   **PM2** (API backend on `127.0.0.1:4321` — required if Caddy proxies `/api` or the whole site):
-   ```bash
-   npm run build
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   ```
-
-   Public map: [/aprs](https://ham.srinikb.in/aprs) · embed: `/aprs-embed` · JSON API: `/api/aprs.json`.
-
-   **Production Caddy (pick one):**
-
-   1. **Docker** — container serves the site on port 80; publish to the host as `4321`:
-      ```bash
-      docker compose up -d --build
-      ```
-      Host Caddy:
-      ```caddy
-      ham.srinikb.in {
-          reverse_proxy 127.0.0.1:4321
-      }
-      ```
-
-   2. **PM2 + static files on the host** — HTML from `dist/client/`, Node only for `/api/*` (see `docker/Caddyfile`). Set `HAM_ROOT` to your build output, e.g. `/var/www/ham-profile/dist/client`.
-
-   **502 Bad Gateway:** Caddy is reaching a dead upstream. Usually `127.0.0.1:4321` has nothing listening — start `pm2 start ecosystem.config.cjs` or `docker compose up -d`. Check with `curl -sI http://127.0.0.1:4321/` or `curl -s http://127.0.0.1:4321/api/aprs.json`.
-
-   **Wrong Caddy page / empty site:** With `@astrojs/node`, static files live in `dist/client/`, not `dist/`. Do not use Caddy `root * /…/dist` without `/client`.
-
-5. **Add a Blog Post**:
+4. **Add a Blog Post**:
    Create a new `.md` file in `src/content/blogs/`. The homepage and journal list will update automatically.
 
 ## 73 de VU35KB
