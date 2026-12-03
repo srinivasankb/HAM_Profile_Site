@@ -70,7 +70,10 @@ export default function AprsHomeStatus() {
             </span>
           </>
         ) : (
-          'VU35KB* — view map when a beacon is on the air.'
+          <>
+            Waiting for VU35KB* on APRS-IS (e.g. shack WX beacon ~every 15 min). Ensure{' '}
+            <code style={{ fontSize: '0.95em' }}>aprs:worker</code> is running on the server.
+          </>
         )}
       </p>
     </>

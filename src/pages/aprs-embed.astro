@@ -127,7 +127,14 @@ export const prerender = true;
           }
           removeStale(active);
 
-          document.querySelector('#aprs-status span').textContent = String(entries.length);
+          const statusEl = document.querySelector('#aprs-status span');
+          statusEl.textContent = String(entries.length);
+          if (entries.length === 0) {
+            statusEl.title =
+              'No VU35KB beacons in the local cache yet. The shack beacon (VU35KB-13) transmits about every 15 minutes.';
+          } else {
+            statusEl.title = '';
+          }
 
           if (!didFit && entries.length > 0) {
             const bounds = L.latLngBounds(entries.map((e) => [e.lat, e.lng]));

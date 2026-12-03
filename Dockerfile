@@ -15,6 +15,9 @@ COPY --from=node:22.13.1-alpine /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/aprs-worker.mjs ./aprs-worker.mjs
+COPY --from=build /app/src/lib/aprs-data-path.mjs ./src/lib/aprs-data-path.mjs
+COPY --from=build /app/node_modules/aprs-parser ./node_modules/aprs-parser
 
 COPY docker/Caddyfile.incontainer /etc/caddy/Caddyfile
 COPY docker/entrypoint.sh /entrypoint.sh
@@ -22,6 +25,8 @@ RUN chmod +x /entrypoint.sh
 
 ENV HOST=127.0.0.1
 ENV PORT=4321
+ENV APRS_DATA_DIR=/app/data
+ENV APRS_HOST=asia.aprs2.net
 
 EXPOSE 80
 

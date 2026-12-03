@@ -1,3 +1,7 @@
+const path = require('node:path');
+
+const dataDir = path.join(__dirname, 'data');
+
 /** PM2 on the VPS — see README “502 Bad Gateway”. */
 module.exports = {
   apps: [
@@ -10,6 +14,7 @@ module.exports = {
       env: {
         HOST: '127.0.0.1',
         PORT: '4321',
+        APRS_DATA_DIR: dataDir,
       },
     },
     {
@@ -18,6 +23,11 @@ module.exports = {
       cwd: __dirname,
       instances: 1,
       autorestart: true,
+      env: {
+        APRS_DATA_DIR: dataDir,
+        APRS_HOST: 'asia.aprs2.net',
+        APRS_FILTER: 'b/VU35KB',
+      },
     },
   ],
 };

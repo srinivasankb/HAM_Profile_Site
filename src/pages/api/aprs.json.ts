@@ -1,16 +1,19 @@
 import type { APIRoute } from 'astro';
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import { getBeaconFilePath } from '../../lib/aprs-data-path.mjs';
 
 export const prerender = false;
 
-const BEACON_FILE = path.join(process.cwd(), 'data', 'vu35kb-beacons.json');
+const BEACON_FILE = getBeaconFilePath();
 
 export const GET: APIRoute = async () => {
   let entries: unknown[] = [];
+  let dataUpdatedAt: string | null = null;
 
   try {
     const raw = await fs.readFile(BEACON_FILE, 'utf8');
+    const stat = await fs.stat(BEACON_FILE);
+    dataUpdatedAt = stat.mtime.toISOString();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       entries = parsed;
@@ -22,11 +25,18 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  return new Response(JSON.stringify({ result: 'ok', entries }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-cache',
+  return new Response(
+    JSON.stringify({
+      result: 'ok',
+      entries,
+      dataUpdatedAt,
+    }),
+    {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      },
     },
-  });
+  );
 };
