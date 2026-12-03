@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, MapPin, ExternalLink, ArrowRight, Clock } from 'lucide-react';
+import { Calendar, MapPin, ExternalLink, ArrowRight } from 'lucide-react';
 import eventsData from '../data/events.json';
 
 export default function EventsSection() {
@@ -36,11 +36,18 @@ export default function EventsSection() {
         return `${s.toLocaleDateString('en-US', options)} - ${e.toLocaleDateString('en-US', { ...options, year: 'numeric' })}`;
     };
 
-    // Sort events: Upcoming first, then current, then past
+    const isPastEvent = (endStr) => {
+        const end = new Date(endStr);
+        end.setHours(23, 59, 59, 999);
+        return today > end;
+    };
+
+    // Upcoming & current first; within each group, latest dates first
     const sortedEvents = [...eventsData].sort((a, b) => {
-        const dateA = new Date(a.startDate);
-        const dateB = new Date(b.startDate);
-        return dateA - dateB;
+        const aPast = isPastEvent(a.endDate);
+        const bPast = isPastEvent(b.endDate);
+        if (aPast !== bPast) return aPast ? 1 : -1;
+        return new Date(b.startDate) - new Date(a.startDate);
     });
 
     return (
@@ -52,13 +59,12 @@ export default function EventsSection() {
                 </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+            <div className="events-scroll-track">
                 {sortedEvents.map(event => {
                     const status = getStatus(event.startDate, event.endDate);
-                    const isUpcoming = !status.label.includes('Completed') && !status.label.includes('Happening');
 
                     return (
-                        <div key={event.id} className="modern-card event-card" style={{
+                        <div key={event.id} className="modern-card event-card events-scroll-card" style={{
                             display: 'flex',
                             flexDirection: 'column',
                             gap: '1.25rem',
@@ -134,6 +140,30 @@ export default function EventsSection() {
 
             <style dangerouslySetInnerHTML={{
                 __html: `
+                .events-scroll-track {
+                    display: flex;
+                    gap: 1.25rem;
+                    overflow-x: auto;
+                    overflow-y: hidden;
+                    padding: 0.25rem 0.5rem 1.25rem;
+                    margin: 0 -0.5rem;
+                    scroll-snap-type: x proximity;
+                    -webkit-overflow-scrolling: touch;
+                    scrollbar-width: thin;
+                    scrollbar-color: var(--border) transparent;
+                }
+                .events-scroll-track::-webkit-scrollbar {
+                    height: 6px;
+                }
+                .events-scroll-track::-webkit-scrollbar-thumb {
+                    background: var(--border);
+                    border-radius: 999px;
+                }
+                .events-scroll-card {
+                    flex: 0 0 min(320px, 85vw);
+                    min-height: 100%;
+                    scroll-snap-align: start;
+                }
                 .status-pulse-small {
                     width: 6px;
                     height: 6px;
@@ -149,7 +179,7 @@ export default function EventsSection() {
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 }
                 .event-card:hover {
-                    transform: translateY(-5px);
+                    transform: translateY(-4px);
                     border-color: var(--primary) !important;
                     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
                 }
