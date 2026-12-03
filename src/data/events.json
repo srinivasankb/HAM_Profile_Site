@@ -18,5 +18,15 @@
         "startDate": "2026-11-28",
         "endDate": "2026-11-29",
         "url": "https://hfi2026.nitk.ac.in/"
+    },
+    {
+        "id": "larc-9-2026",
+        "name": "Lamakaan Annual Radio Convention (LARC-9)",
+        "location": "Hyderabad, India",
+        "countryId": "in",
+        "venue": "Muffakam Jah College of Engineering & Technology",
+        "startDate": "2026-12-12",
+        "endDate": "2026-12-13",
+        "url": "https://larc.in/events/larc9"
     }
 ]
