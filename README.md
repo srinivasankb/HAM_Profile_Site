@@ -183,6 +183,8 @@ You can add new menu items by providing a name, path, and icon.
 
    Public map: [/aprs](https://ham.srinikb.in/aprs) · embed: `/aprs-embed` · JSON API: `/api/aprs.json`.
 
+   **Docker / Caddy note:** With `@astrojs/node`, `npm run build` writes HTML to `dist/client/` (not the top level of `dist/`). Do not point Caddy `root` at bare `dist/` — you will get Caddy’s default page or an empty site. Either run the **Node** image from the updated `Dockerfile`, or proxy to `node ./dist/server/entry.mjs`. Example host Caddy: `docker/Caddyfile`.
+
 5. **Add a Blog Post**:
    Create a new `.md` file in `src/content/blogs/`. The homepage and journal list will update automatically.
 

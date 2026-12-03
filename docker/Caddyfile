@@ -1,0 +1,8 @@
+# Optional reverse proxy in front of the Node container (host/VPS Caddy, not the image default).
+# Use when TLS terminates on the host and Node listens on 127.0.0.1:4321 or docker publish 8080:80.
+
+ham.srinikb.in {
+	encode gzip zstd
+
+	reverse_proxy 127.0.0.1:4321
+}
