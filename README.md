@@ -14,6 +14,7 @@ A high-performance, static-site generated (SSG) portal for **VU35KB** (Srinivasa
 - **Event Roadmap**: Automated event tracker with distance-to-event countdowns, country flags, and "Happening Now" status badges for upcoming HAM meets.
 - **Resource Library**: A curated collection of HAM radio guides, frequency charts, and technical resources.
 - **Maidenhead Grid Explorer**: Interactive tool to visualize grid square boundaries and locate coordinates with "click-to-copy" convenience.
+- **Live APRS Map**: Self-hosted `VU35KB*` tracking from APRS-IS (no aprs.fi); local worker + `/api/aprs.json` + Leaflet embed at `/aprs`.
 - **PWA Ready**: Manifest support and optimized for high-performance experience on all devices.
 - **Responsive Design**: Modern, high-density layout featuring elegant desktop and mobile navigation.
 - **Privacy First**: License validity simplified for privacy; visit tracking via Plausible Analytics.
@@ -164,7 +165,25 @@ You can add new menu items by providing a name, path, and icon.
    npm run build
    ```
 
-4. **Add a Blog Post**:
+4. **Live APRS on a VPS** (run the collector beside the Astro Node server):
+   ```bash
+   # Terminal / process 1: ingest from APRS-IS into ./data/vu35kb-beacons.json
+   npm run aprs:worker
+
+   # Terminal / process 2: SSR build with /api/aprs.json (requires @astrojs/node)
+   npm run build && node ./dist/server/entry.mjs
+   ```
+
+   **PM2** (keep both processes running):
+   ```bash
+   pm2 start aprs-worker.mjs --name vu35kb-aprs-worker
+   pm2 start ./dist/server/entry.mjs --name vu35kb-web
+   pm2 save
+   ```
+
+   Public map: [/aprs](https://ham.srinikb.in/aprs) · embed: `/aprs-embed` · JSON API: `/api/aprs.json`.
+
+5. **Add a Blog Post**:
    Create a new `.md` file in `src/content/blogs/`. The homepage and journal list will update automatically.
 
 ## 73 de VU35KB

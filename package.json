@@ -10,12 +10,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "aprs:worker": "node aprs-worker.mjs",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "^10.1.4",
     "@astrojs/react": "^5.0.4",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
+    "aprs-parser": "^1.0.9",
     "astro": "^6.1.9",
     "gray-matter": "^4.0.3",
     "leaflet": "^1.9.4",

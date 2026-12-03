@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { STATIONS } from '../lib/ham-utils';
 import EcholinkStatus from '../components/EcholinkStatus';
+import AprsHomeStatus from '../components/AprsHomeStatus';
 import EventsSection from '../components/EventsSection';
 import WeatherPill from '../components/WeatherPill';
 import profileData from '../data/profile.json';
@@ -74,7 +75,7 @@ import avatarImg from '../assets/avatar.png';
 
     <!-- Quick Stats / Station Highlight -->
     <!-- Quick Stats / Profile Metrics -->
-    <div class="modern-grid grid-3" style="margin-top: 2rem;">
+    <div class="modern-grid home-metrics-grid" style="margin-top: 2rem;">
       <div class="modern-card highlight-card">
         <div class="card-label"><Award size={14} /> License</div>
         <div class="card-value">{profileData.license.grade.split(' Grade')[0]}</div>
@@ -83,6 +84,9 @@ import avatarImg from '../assets/avatar.png';
       <div class="modern-card highlight-card">
         <EcholinkStatus client:load variant="minimal" />
       </div>
+      <a href="/aprs" class="modern-card highlight-card highlight-card--link aprs-home-card" data-astro-prefetch aria-label="Open live APRS map">
+        <AprsHomeStatus client:load />
+      </a>
       <div class="modern-card highlight-card">
         <div class="card-label"><Radio size={14} /> Primary Rig</div>
         <div class="rig-highlight">
@@ -208,6 +212,22 @@ import avatarImg from '../assets/avatar.png';
             </div>
           </div>
         </a>
+        <a href="/aprs" class="modern-card tool-cta-card" aria-label="Open live APRS tracking map" data-astro-prefetch>
+          <div class="tool-content">
+            <div class="tool-icon">
+              <Antenna size={32} />
+            </div>
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">Live APRS</h2>
+              <p style="font-size: 0.9rem; opacity: 0.9; line-height: 1.5;">
+                Follow VU35KB beacons on a self-hosted map fed from APRS-IS — last heard times refresh every minute.
+              </p>
+            </div>
+            <div class="tool-arrow">
+              <ArrowRight size={24} />
+            </div>
+          </div>
+        </a>
         <a href="/india-band-plan" class="modern-card tool-cta-card tool-cta-card-alt" aria-label="Open India HAM Radio Band Plan tool" data-astro-prefetch>
           <div class="tool-content">
             <div class="tool-icon">
@@ -230,6 +250,27 @@ import avatarImg from '../assets/avatar.png';
 </Layout>
 
 <style>
+  .home-metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .aprs-home-card {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .aprs-home-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  .aprs-home-card:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   .home-hero {
     padding: 3rem 0;
     border-bottom: 1px solid var(--border);

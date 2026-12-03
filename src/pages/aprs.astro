@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Radio, MapPin } from 'lucide-react';
+import profileData from '../data/profile.json';
+
+const title = 'Live APRS Tracking | VU35KB';
+const description =
+  'Self-hosted live map of VU35KB APRS beacons, fed directly from APRS-IS with no third-party tracking APIs.';
+---
+
+<Layout {title} {description}>
+  <div class="modern-container" style="max-width: 960px;">
+    <section class="aprs-page-header">
+      <h1 class="aprs-page-title">
+        <Radio size={28} aria-hidden="true" /> Live APRS
+      </h1>
+      <p class="aprs-page-desc">
+        Tracks <strong>{profileData.callsign}*</strong> position reports in real time from the
+        amateur packet network. Positions are collected on this server over a read-only APRS-IS feed
+        (filter <code>p/{profileData.callsign}</code>) and shown on OpenStreetMap — not via aprs.fi or
+        other external APRS web APIs.
+      </p>
+    </section>
+
+    <section class="aprs-map-section" aria-label="Embedded live APRS map">
+      <iframe
+        src="/aprs-embed"
+        title="VU35KB live APRS map"
+        width="100%"
+        height="550"
+        loading="lazy"
+        class="aprs-map-frame"
+      ></iframe>
+    </section>
+
+    <section class="aprs-notes">
+      <h2 class="aprs-notes-title">
+        <MapPin size={20} aria-hidden="true" /> How it works
+      </h2>
+      <ul class="aprs-notes-list">
+        <li>
+          A background worker maintains a TCP session to <code>rotate.aprs2.net:14580</code> and
+          decodes uncompressed, compressed, and Mic-E position packets.
+        </li>
+        <li>
+          The latest fix per SSID (for example <code>VU35KB-7</code>, <code>VU35KB-9</code>) is
+          stored locally and exposed through <code>/api/aprs.json</code>.
+        </li>
+        <li>
+          The map refreshes about every 60 seconds. If no beacons are on the air, the view stays
+          centered on Bengaluru until a packet arrives.
+        </li>
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .aprs-page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .aprs-page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .aprs-page-desc {
+    color: var(--text-muted, #64748b);
+    line-height: 1.65;
+    font-size: 1.05rem;
+    max-width: 52rem;
+  }
+
+  .aprs-page-desc code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.92em;
+    background: rgba(148, 163, 184, 0.15);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+
+  .aprs-map-section {
+    margin-bottom: 2rem;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    background: #0f172a;
+  }
+
+  .aprs-map-frame {
+    display: block;
+    border: 0;
+    min-height: 400px;
+  }
+
+  .aprs-notes-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .aprs-notes-list {
+    padding-left: 1.25rem;
+    color: var(--text-muted, #64748b);
+    line-height: 1.65;
+  }
+
+  .aprs-notes-list li + li {
+    margin-top: 0.5rem;
+  }
+
+  .aprs-notes-list code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.9em;
+  }
+</style>
