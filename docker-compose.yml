@@ -1,0 +1,10 @@
+services:
+  ham-profile:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Host Caddy can keep using reverse_proxy 127.0.0.1:4321 if only /api is proxied.
+      # For full in-container Caddy on 80 instead, use "127.0.0.1:80:80" and skip host static root.
+      - "127.0.0.1:4321:80"
+    volumes:
+      - ./data:/app/data

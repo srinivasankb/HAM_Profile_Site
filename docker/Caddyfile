@@ -1,8 +1,23 @@
-# Optional reverse proxy in front of the Node container (host/VPS Caddy, not the image default).
-# Use when TLS terminates on the host and Node listens on 127.0.0.1:4321 or docker publish 8080:80.
+# Host / VPS Caddy (TLS on the host). Copy into your Caddy config and set HAM_ROOT.
+#
+# Serves prerendered HTML from dist/client; only /api/* hits the Astro Node process.
+# This avoids 502 on the whole site if the Node backend is stopped (only APRS API breaks).
 
 ham.srinikb.in {
 	encode gzip zstd
 
-	reverse_proxy 127.0.0.1:4321
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4321
+	}
+
+	handle {
+		root * {$HAM_ROOT:/var/www/ham-profile/dist/client}
+		try_files {path} {path}/index.html
+		file_server
+	}
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
 }

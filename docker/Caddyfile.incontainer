@@ -1,0 +1,19 @@
+# Used inside the Docker image (single container on :80).
+:80 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4321
+	}
+
+	handle {
+		root * /app/dist/client
+		try_files {path} {path}/index.html
+		file_server
+	}
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
