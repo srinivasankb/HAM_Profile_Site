@@ -167,6 +167,8 @@ You can add new menu items by providing a name, path, and icon.
 
 4. **Live APRS on a VPS** (run the collector beside the Astro Node server):
    ```bash
+   # APRS-IS filter must be prefix p/VU35KB (buddy b/VU35KB does not match VU35KB-13).
+   # Worker listens on rotate.aprs2.net + asia.aprs2.net; shack beacon ~every 15 min.
    # Terminal / process 1: ingest from APRS-IS into ./data/vu35kb-beacons.json
    npm run aprs:worker
 

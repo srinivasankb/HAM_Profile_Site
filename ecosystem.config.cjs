@@ -25,8 +25,8 @@ module.exports = {
       autorestart: true,
       env: {
         APRS_DATA_DIR: dataDir,
-        APRS_HOST: 'asia.aprs2.net',
-        APRS_FILTER: 'b/VU35KB',
+        APRS_SERVERS: 'rotate.aprs2.net,asia.aprs2.net',
+        APRS_FILTER: 'p/VU35KB',
       },
     },
   ],

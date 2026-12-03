@@ -39,8 +39,10 @@ const description =
       </h2>
       <ul class="aprs-notes-list">
         <li>
-          A background worker maintains a TCP session to <code>rotate.aprs2.net:14580</code> and
-          decodes uncompressed, compressed, and Mic-E position packets.
+          A background worker maintains TCP sessions to <code>rotate.aprs2.net</code> and{' '}
+          <code>asia.aprs2.net</code> (port <code>14580</code>) with filter{' '}
+          <code>p/VU35KB</code>, and decodes position packets including the shack WX beacon{' '}
+          <code>VU35KB-13</code> (~every 15 minutes).
         </li>
         <li>
           The latest fix per SSID (for example <code>VU35KB-7</code>, <code>VU35KB-9</code>) is

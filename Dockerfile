@@ -26,7 +26,8 @@ RUN chmod +x /entrypoint.sh
 ENV HOST=127.0.0.1
 ENV PORT=4321
 ENV APRS_DATA_DIR=/app/data
-ENV APRS_HOST=asia.aprs2.net
+ENV APRS_SERVERS=rotate.aprs2.net,asia.aprs2.net
+ENV APRS_FILTER=p/VU35KB
 
 EXPOSE 80
 
