@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # Production: Caddy serves dist/client; internal Node handles /api/*
-FROM caddy:2.18.4-alpine
+FROM caddy:2-alpine
 
 COPY --from=node:22.13.1-alpine /usr/local/bin/node /usr/local/bin/node
 
