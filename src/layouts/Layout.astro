@@ -1,6 +1,7 @@
 ---
 import { Rss, Radio, MapPin, BookText, Compass, Antenna, RadioTower, Menu, Home, Library, Mail, Wrench, ChevronDown, Cloud } from 'lucide-react';
 import InstagramIcon from '../components/InstagramIcon.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import profileData from '../data/profile.json';
@@ -240,6 +241,11 @@ const recentBlogs = blogs.slice(0, 3);
           <div class="sidebar-footer" style="margin-top: auto;">
              <div class="footer-contact">
                 <div class="card-label" style="font-size: 0.65rem; margin-bottom: 0.25rem;">Contact</div>
+                {profileData.contact.phone && (
+                  <a href={`tel:${profileData.contact.phoneTel ?? profileData.contact.phone.replace(/\s/g, '')}`} class="footer-link">
+                    Ph: {profileData.contact.phone}
+                  </a>
+                )}
                 <a href={`mailto:${profileData.contact.email}`} class="footer-link">{profileData.contact.email}</a>
               </div>
               <div class="footer-status-row">
@@ -259,10 +265,25 @@ const recentBlogs = blogs.slice(0, 3);
             <div class="footer-info">
                <Radio size={20} /> <span class="logo-text">{profileData.callsign}</span>
                 <p class="footer-desc" data-astro-prefetch>{profileData.subtitle}</p>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <div class="footer-contact-lines">
+                  {profileData.contact.phone && (
+                    <a href={`tel:${profileData.contact.phoneTel ?? profileData.contact.phone.replace(/\s/g, '')}`} class="footer-contact-line">
+                      Ph: {profileData.contact.phone}
+                    </a>
+                  )}
+                  <a href={`mailto:${profileData.contact.email}`} class="footer-contact-line">
+                    {profileData.contact.email}
+                  </a>
+                </div>
+                <div class="footer-social-icons">
                   <a href={`mailto:${profileData.contact.email}`} class="social-icon-link" aria-label="Email Contact">
                     <Mail size={20} />
                   </a>
+                  {profileData.contact.whatsapp && (
+                    <a href={profileData.contact.whatsapp} target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Chat on WhatsApp">
+                      <WhatsAppIcon size={20} />
+                    </a>
+                  )}
                   <a href="/blog/rss.xml" class="social-icon-link" aria-label="RSS Feed">
                     <Rss size={20} />
                   </a>
@@ -296,9 +317,37 @@ const recentBlogs = blogs.slice(0, 3);
     flex-direction: column;
     min-height: 100vh;
   }
+  .footer-contact-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .footer-contact-line {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-contact-line:hover {
+    color: var(--primary);
+  }
+
+  .footer-social-icons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    align-items: center;
+  }
+
   .social-icon-link {
     color: var(--muted-foreground);
     transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
   }
   .social-icon-link:hover {
     color: var(--primary);

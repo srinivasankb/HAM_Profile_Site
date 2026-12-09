@@ -11,14 +11,12 @@ import {
     MapPin,
     Calendar,
     Zap,
-    History,
-    Users
+    History
 } from 'lucide-react';
 import { STATIONS, getSunTimes } from '../lib/ham-utils';
 import EcholinkStatus from './EcholinkStatus';
 import netsData from '../data/nets.json';
 import profileData from '../data/profile.json';
-import clubsData from '../data/clubs.json';
 import hardwareData from '../data/hardware.json';
 import RigBrandMark from './RigBrandMark';
 

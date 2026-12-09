@@ -17,7 +17,10 @@
         "qrzUrl": "https://www.qrz.com/db/VU35KB"
     },
     "contact": {
-        "email": "VU35KB@qsl.net"
+        "email": "VU35KB@qsl.net",
+        "phone": "+91 9042284142",
+        "phoneTel": "+919042284142",
+        "whatsapp": "https://wa.me/919042284142"
     },
     "images": {
         "profile": "/avatar.png",
