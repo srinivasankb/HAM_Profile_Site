@@ -16,7 +16,7 @@ Place files here: `public/images/rig-brands/`
 | **Format** | PNG or SVG with **transparent** background |
 | **Color** | Full-color or single-color; avoid large padding in the file |
 
-Wide wordmarks (Alinco, Baofeng) fit this aspect ratio. Taller square marks are fine—they will letterbox inside the box.
+Wide wordmarks (Alinco, Baofeng) fit this aspect ratio. Taller square marks are fine; they will letterbox inside the box.
 
 ## File names (current rigs)
 
@@ -26,7 +26,7 @@ Set the `brandLogo` field in `src/data/hardware.json` to the **file name only**:
 |-----|-------------|
 | Alinco DR 735T | `alinco.png` (or `alinco.svg`) |
 | Baofeng M13 Pro | `baofeng.png` (or `baofeng.svg`) |
-| Baofeng UV-5R Mini | same as M13 Pro — use `baofeng.png` |
+| Baofeng UV-5R Mini | same as M13 Pro; use `baofeng.png` |
 
 ## Usage in data
 

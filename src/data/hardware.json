@@ -32,6 +32,17 @@
                 "Field Backup"
             ],
             "status": "Active"
+        },
+        {
+            "name": "Baofeng DM-32",
+            "brandLogo": "baofeng.png",
+            "category": "DMR Handheld Transceiver",
+            "specs": [
+                "2m/70cm DMR & Analog",
+                "DMR Tier I/II",
+                "GPS / APRS"
+            ],
+            "status": "Active"
         }
     ],
     "accessories": []

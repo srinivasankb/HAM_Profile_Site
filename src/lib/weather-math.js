@@ -46,13 +46,13 @@ export function formatVpdKPa(value, maxDecimals = 2) {
     return `${formatCalculated(value, maxDecimals)} kPa`;
 }
 
-/** Chart axis tick — always 2 decimal places max */
+/** Chart axis tick: always 2 decimal places max */
 export function formatChartTick(value, suffix = '') {
     if (value == null || Number.isNaN(value)) return '';
     return `${formatSensorValue(value)}${suffix}`;
 }
 
-/** Dew point (°C) — Magnus formula */
+/** Dew point (°C), Magnus formula */
 export function dewPointC(tempC, humidityPct) {
     const a = 17.27;
     const b = 237.7;
@@ -61,7 +61,7 @@ export function dewPointC(tempC, humidityPct) {
     return (b * alpha) / (a - alpha);
 }
 
-/** Heat index / apparent temperature (°C) — Rothfusz regression (hot conditions) */
+/** Heat index / apparent temperature (°C), Rothfusz regression (hot conditions) */
 export function heatIndexC(tempC, humidityPct) {
     const tF = tempC * 9 / 5 + 32;
     const rh = humidityPct;
@@ -122,7 +122,7 @@ export function seaLevelPressureHPa(stationHPa, altitudeM, tempC) {
     return stationHPa * Math.pow(1 - (0.0065 * altitudeM) / (tK + 0.0065 * altitudeM), -5.257);
 }
 
-/** Dew point depression / margin (°C) — low values mean condensation risk */
+/** Dew point depression / margin (°C); low values mean condensation risk */
 export function dewMarginC(tempC, humidityPct) {
     return tempC - dewPointC(tempC, humidityPct);
 }
@@ -147,7 +147,7 @@ export function enrichReadings(readings, altitudeM = 0) {
     return readings.map((r) => enrichReading(r, altitudeM));
 }
 
-/** Average metric per IST hour (0–23) for rhythm charts */
+/** Average metric per IST hour (0-23) for rhythm charts */
 export function hourlyBucketsIST(readingsOldestFirst, key, altitudeM = 0) {
     const buckets = new Map();
 
@@ -247,7 +247,7 @@ export function predictNextValue(readings, key) {
     return latest + rate * 0.25; // ~15 min ahead
 }
 
-/** Hour (0–23) in Asia/Kolkata for a timestamp */
+/** Hour (0-23) in Asia/Kolkata for a timestamp */
 export function istHour(dateInput) {
     const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
     return parseInt(

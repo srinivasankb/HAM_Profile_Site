@@ -6,7 +6,9 @@ import EcholinkStatus from '../components/EcholinkStatus';
 import EventsSection from '../components/EventsSection';
 import WeatherPill from '../components/WeatherPill';
 import profileData from '../data/profile.json';
+import eventsData from '../data/events.json';
 import hardwareData from '../data/hardware.json';
+import { homeEventsSchemas } from '../lib/events-seo.js';
 import { resolveRigBrand } from '../lib/rig-brands';
 
 const primaryRigBrand = resolveRigBrand(hardwareData.primary);
@@ -16,15 +18,14 @@ import {
   Radio, 
   MapPin, 
   Compass,
-  Antenna,
   RadioTower,
   ArrowRight, 
   Award,
-  Cloud,
-  Sun,
-  ExternalLink,
-  Camera
+  ExternalLink
 } from 'lucide-react';
+
+const siteUrl = Astro.site?.href?.replace(/\/$/, '') || Astro.url.origin;
+const homeEventJsonLd = homeEventsSchemas(siteUrl, eventsData);
 
 // Latest gallery images for home carousel
 const galleryPreviewPhotos = [...galleryData]
@@ -32,13 +33,13 @@ const galleryPreviewPhotos = [...galleryData]
   .slice(0, 6);
 
 import InstagramIcon from '../components/InstagramIcon.astro';
-
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { Image } from 'astro:assets';
 import avatarImg from '../assets/avatar.png';
 
 ---
 
-<Layout title="VU35KB | Amateur Radio Operator & Explorer">
+<Layout title="VU35KB | Amateur Radio Operator & Explorer" jsonLd={homeEventJsonLd}>
   <div class="modern-container" style="max-width: 900px;">
     <!-- Hero / Intro Section -->
     <section class="home-hero">
@@ -51,13 +52,20 @@ import avatarImg from '../assets/avatar.png';
             <p class="hero-description">
               {profileData.description}
             </p>
-            <div class="hero-social-container">
-              {profileData.social.instagram && (
-                <a href={profileData.social.instagram} target="_blank" rel="noopener noreferrer" class="social-hero-link" aria-label="Instagram Profile" title="Follow my HAM Radio activities on Instagram">
-                  <InstagramIcon size={22} />
-                </a>
-              )}
-            </div>
+            {(profileData.contact.whatsapp || profileData.social.instagram) && (
+              <div class="hero-social-container">
+                {profileData.contact.whatsapp && (
+                  <a href={profileData.contact.whatsapp} target="_blank" rel="noopener noreferrer" class="social-hero-link" aria-label="Chat on WhatsApp" title="Message VU35KB on WhatsApp">
+                    <WhatsAppIcon size={22} />
+                  </a>
+                )}
+                {profileData.social.instagram && (
+                  <a href={profileData.social.instagram} target="_blank" rel="noopener noreferrer" class="social-hero-link" aria-label="Instagram Profile" title="Follow my HAM Radio activities on Instagram">
+                    <InstagramIcon size={22} />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div class="hero-right">
@@ -120,11 +128,18 @@ import avatarImg from '../assets/avatar.png';
            View QRZ Profile <ExternalLink size={16} />
          </a>
        </div>
-       <div class="modern-card" style="padding: 0; overflow: hidden; border-radius: 12px; background: #ffffff; border: 1px solid var(--border); position: relative;">
-         <div class="iframe-container" style="height: 380px; overflow-y: auto; overflow-x: hidden;">
-           <iframe align="top" frameborder="0" height="500" scrolling="yes" src="https://logbook.qrz.com/lbstat/VU35KB/" width="100%"></iframe>
+       <div class="modern-card qrz-logbook-card" style="padding: 0; overflow: hidden; border-radius: 12px; background: #ffffff; border: 1px solid var(--border); position: relative;">
+         <div class="qrz-logbook-placeholder" id="qrz-logbook-placeholder">
+           <p class="qrz-logbook-placeholder-title">QRZ.com logbook</p>
+           <p class="qrz-logbook-placeholder-text">Loads on demand so the home page stays fast.</p>
+           <button type="button" class="qrz-logbook-load-btn" id="qrz-logbook-load" aria-controls="qrz-logbook-frame">
+             Load logbook
+           </button>
          </div>
-         <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none;"></div>
+         <div class="iframe-container qrz-logbook-frame-wrap is-hidden" id="qrz-logbook-frame-wrap" style="height: 380px; overflow-y: auto; overflow-x: hidden;">
+           <iframe id="qrz-logbook-frame" title="VU35KB QRZ logbook" align="top" frameborder="0" height="500" scrolling="yes" width="100%" loading="lazy"></iframe>
+         </div>
+         <div class="qrz-logbook-fade" style="position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none;"></div>
        </div>
     </section>
 
@@ -206,6 +221,26 @@ import avatarImg from '../assets/avatar.png';
     </section>
   </div>
 </Layout>
+
+<script is:inline>
+  const initQrzLogbook = () => {
+    const btn = document.getElementById('qrz-logbook-load');
+    const placeholder = document.getElementById('qrz-logbook-placeholder');
+    const wrap = document.getElementById('qrz-logbook-frame-wrap');
+    const frame = document.getElementById('qrz-logbook-frame');
+    if (!btn || !placeholder || !wrap || !frame || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      if (!frame.src) {
+        frame.src = 'https://logbook.qrz.com/lbstat/VU35KB/';
+      }
+      placeholder.classList.add('is-hidden');
+      wrap.classList.remove('is-hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    });
+  };
+  document.addEventListener('astro:page-load', initQrzLogbook);
+</script>
 
 <style>
   .home-hero {
@@ -413,8 +448,52 @@ import avatarImg from '../assets/avatar.png';
   .hero-social-container {
     display: flex;
     gap: 1rem;
-    margin-top: 2.5rem;
+    margin-top: 1rem;
     justify-content: flex-start;
+  }
+
+  .qrz-logbook-placeholder {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    min-height: 220px;
+    display: grid;
+    place-content: center;
+    gap: 0.5rem;
+  }
+
+  .qrz-logbook-placeholder.is-hidden,
+  .qrz-logbook-frame-wrap.is-hidden {
+    display: none;
+  }
+
+  .qrz-logbook-placeholder-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .qrz-logbook-placeholder-text {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted-foreground);
+  }
+
+  .qrz-logbook-load-btn {
+    margin: 0.75rem auto 0;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .qrz-logbook-load-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
   }
 
   .social-hero-link:hover {

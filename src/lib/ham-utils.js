@@ -89,7 +89,7 @@ export function getSunTimes(lat, lon, dateInput = new Date()) {
     };
 }
 
-/** Sunrise/sunset display — matches station page IST formatting */
+/** Sunrise/sunset display; matches station page IST formatting */
 export function formatSunTimeIST(date) {
     if (!date) return '--';
     return (
@@ -114,7 +114,7 @@ export function formatTimeIST12(dateInput, { withMinutes = true } = {}) {
     });
 }
 
-/** 12-hour label for an IST hour bucket (0–23), e.g. 7 am */
+/** 12-hour label for an IST hour bucket (0-23), e.g. 7 am */
 export function formatHour12IST(hour24) {
     const h = ((hour24 % 24) + 24) % 24;
     const period = h < 12 ? 'am' : 'pm';
@@ -122,7 +122,7 @@ export function formatHour12IST(hour24) {
     return `${h12} ${period}`;
 }
 
-/** Solar state for a station — daylight, next event, sunrise/sunset times */
+/** Solar state for a station: daylight, next event, sunrise/sunset times */
 export function getSolarState(lat, lon, nowInput = new Date()) {
     const now = nowInput instanceof Date ? nowInput : new Date(nowInput);
     const sun = getSunTimes(lat, lon, now);

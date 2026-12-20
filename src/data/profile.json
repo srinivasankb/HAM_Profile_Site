@@ -22,6 +22,12 @@
         "phoneTel": "+919042284142",
         "whatsapp": "https://wa.me/919042284142"
     },
+    "digital": {
+        "dmrId": "4041263",
+        "modes": ["DMR Tier II", "Analog FM"],
+        "primaryRadio": "Baofeng DM-32",
+        "summary": "Digital contacts on 2m/70cm via DMR Tier II. Primary handheld: Baofeng DM-32."
+    },
     "images": {
         "profile": "/avatar.png",
         "og": "/src/assets/vu35kb_og.png"

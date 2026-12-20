@@ -1,13 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Image as ImageIcon, ArrowLeft, X, ChevronLeft, ChevronRight, Calendar, FileText } from 'lucide-react';
+import { Image as ImageIcon, ArrowLeft, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import galleryData from '../data/gallery.json';
+import { galleryPageSchemas } from '../lib/gallery-seo.js';
 
 // Sort by date descending
 const sortedGallery = [...galleryData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+const siteUrl = Astro.site?.href?.replace(/\/$/, '') || Astro.url.origin;
+const galleryJsonLd = galleryPageSchemas(siteUrl, sortedGallery);
 ---
 
-<Layout title="Photo Gallery | VU35KB" description="Explore the photo gallery of VU35KB: amateur radio station photos, QSL cards, and field day moments.">
+<Layout title="Photo Gallery | VU35KB" description="Explore the photo gallery of VU35KB: amateur radio station photos, QSL cards, and field day moments." jsonLd={galleryJsonLd}>
   <div class="modern-container" style="max-width: 900px;">
     <!-- Page Header -->
     <section class="gallery-page-header">
@@ -22,6 +25,7 @@ const sortedGallery = [...galleryData].sort((a, b) => new Date(b.date).getTime()
     <section class="gallery-masonry" id="gallery-grid">
       {sortedGallery.map((item, index) => (
         <article
+          id={item.filename}
           class="gallery-card"
           data-index={index}
           data-filename={item.filename}
@@ -101,7 +105,13 @@ const sortedGallery = [...galleryData].sort((a, b) => new Date(b.date).getTime()
     let startX = 0;
     let startY = 0;
 
-    function openLightbox(index) {
+    function indexFromHash() {
+      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      if (!hash) return -1;
+      return Array.from(cards).findIndex((card) => card.dataset.filename === hash || card.id === hash);
+    }
+
+    function openLightbox(index, { updateHash = true } = {}) {
       currentIndex = index;
       const card = cards[index];
       const filename = card.dataset.filename;
@@ -122,11 +132,18 @@ const sortedGallery = [...galleryData].sort((a, b) => new Date(b.date).getTime()
       // Update nav button visibility
       prevBtn.style.display = currentIndex > 0 ? 'flex' : 'none';
       nextBtn.style.display = currentIndex < cards.length - 1 ? 'flex' : 'none';
+
+      if (updateHash && filename) {
+        history.replaceState(null, '', `#${encodeURIComponent(filename)}`);
+      }
     }
 
-    function closeLightbox() {
+  function closeLightbox() {
       lightbox.classList.remove('active');
       document.body.style.overflow = '';
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
     }
 
     function navigate(direction) {
@@ -183,6 +200,16 @@ const sortedGallery = [...galleryData].sort((a, b) => new Date(b.date).getTime()
         else navigate(1);            // swipe left = next
       }
     }, { passive: true });
+
+    const hashIndex = indexFromHash();
+    if (hashIndex >= 0) {
+      requestAnimationFrame(() => openLightbox(hashIndex, { updateHash: false }));
+    }
+
+    window.addEventListener('hashchange', () => {
+      const idx = indexFromHash();
+      if (idx >= 0) openLightbox(idx, { updateHash: false });
+    });
   });
 </script>
 

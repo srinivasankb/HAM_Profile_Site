@@ -342,6 +342,33 @@ export default function ProfilePage() {
 
                 <EcholinkStatus variant="card" />
 
+                {profileData.digital && (
+                    <div className="modern-card" id="digital" style={{ gridColumn: '1 / -1' }}>
+                        <div className="card-label"><Radio size={14} /> Digital profile</div>
+                        <p style={{ fontSize: '0.88rem', color: 'var(--muted-foreground)', marginTop: 0, marginBottom: '1rem', lineHeight: 1.5 }}>
+                            {profileData.digital.summary}
+                        </p>
+                        <div style={{ display: 'grid', gap: '0.75rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+                            <div>
+                                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted-foreground)', letterSpacing: '0.05em', marginBottom: '4px' }}>DMR ID</div>
+                                <div className="card-value" style={{ fontSize: '1.35rem', fontFamily: 'monospace' }}>{profileData.digital.dmrId}</div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted-foreground)', letterSpacing: '0.05em', marginBottom: '4px' }}>PRIMARY DIGITAL RADIO</div>
+                                <div className="card-value" style={{ fontSize: '1rem' }}>{profileData.digital.primaryRadio}</div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted-foreground)', letterSpacing: '0.05em', marginBottom: '6px' }}>MODES</div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                    {profileData.digital.modes.map((mode) => (
+                                        <span key={mode} className="rig-entry__spec">{mode}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 <div className="modern-card">
                     <div className="card-label-row">
                         <span className="card-label"><Clock size={14} /> Station Time</span>

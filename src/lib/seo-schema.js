@@ -20,6 +20,7 @@ export function personEntity(siteUrl = SITE_URL) {
             `https://twitter.com/${profileData.social.twitter}`,
             `https://github.com/${profileData.social.github}`,
             profileData.social.professional,
+            profileData.social.instagram,
         ].filter(Boolean),
     };
 }

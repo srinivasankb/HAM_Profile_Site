@@ -185,7 +185,7 @@
   }
 }
 
-/* Resource article prose (plain CSS — no :global) */
+/* Resource article prose (plain CSS, no :global) */
 .resource-prose {
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -344,7 +344,7 @@
   color: var(--muted-foreground);
 }
 
-/* Tables — wrapper added by rehype-wrap-tables */
+/* Tables: wrapper added by rehype-wrap-tables */
 .resource-prose .prose-table-wrap {
   margin: 1.5rem 0 2rem;
   overflow-x: auto;

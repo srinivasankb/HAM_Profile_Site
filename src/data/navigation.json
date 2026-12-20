@@ -20,6 +20,11 @@
         "icon": "Library"
     },
     {
+        "name": "Gallery",
+        "path": "/gallery",
+        "icon": "Camera"
+    },
+    {
         "name": "Tools",
         "icon": "Wrench",
         "subItems": [

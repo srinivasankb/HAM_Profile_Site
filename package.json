@@ -7,6 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "sync:gallery": "node scripts/sync-gallery-json.mjs",
+    "predev": "npm run sync:gallery",
+    "prebuild": "npm run sync:gallery",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

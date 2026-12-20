@@ -42,12 +42,13 @@ const SPECTRUM_SEGMENTS = [
     { filter: 'SHF', label: 'SHF', range: '3-30 GHz' },
 ];
 
+/** Match --bp-spectrum-* in india-band-plan.css */
 const TYPE_COLORS = {
-    MF: '#8b5cf6',
-    HF: '#3b82f6',
-    VHF: '#10b981',
-    UHF: '#f59e0b',
-    SHF: '#ef4444',
+    MF: '#6d28d9',
+    HF: '#2563eb',
+    VHF: '#059669',
+    UHF: '#d97706',
+    SHF: '#dc2626',
 };
 
 const TYPE_DESCRIPTIONS = {
@@ -676,9 +677,9 @@ function GradeComparison({ isGeneral }) {
                 <div className="callout-toggle-left">
                     <Shield size={16} />
                     <span>
-                        Viewing <strong>{isGeneral ? 'General' : 'Restricted'}</strong> Grade Limits
+                        <strong>Compare</strong> Restricted &amp; General privileges
                     </span>
-                    <span className="callout-hint">— Tap to compare</span>
+                    <span className="callout-hint">Power, bands &amp; modes</span>
                 </div>
                 {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </button>
@@ -710,18 +711,12 @@ function GradeComparison({ isGeneral }) {
 
 function LegendSection({ printIncludeLegend }) {
     return (
-        <div className={`band-plan-legend-card no-print${printIncludeLegend ? '' : ' band-plan-legend-screen-only'}`}>
-            <div className="band-plan-legend-title">
-                <Info size={18} style={{ color: 'var(--muted-foreground)' }} />
-                Legend & Regulatory Notes
-            </div>
-
-            <div className="band-plan-meta-banner">
-                <span className="band-plan-year-badge">NFAP-{meta.bandPlanYear}</span>
-                <span className="band-plan-meta-text">{meta.planName}</span>
-                <span className="band-plan-meta-text">{meta.regulatoryFramework}</span>
-            </div>
-
+        <details className={`band-plan-legend-details no-print${printIncludeLegend ? '' : ' band-plan-legend-screen-only'}`}>
+            <summary className="band-plan-legend-summary">
+                <Info size={18} aria-hidden="true" />
+                Legend &amp; regulatory notes
+            </summary>
+            <div className="band-plan-legend-body">
             <div className="band-plan-legend-grid">
                 <div className="band-plan-legend-section band-plan-legend-section--types">
                     <h3>Frequency Types</h3>
@@ -795,7 +790,8 @@ function LegendSection({ printIncludeLegend }) {
                     {' '}· Last reviewed {meta.lastReviewed}
                 </p>
             </div>
-        </div>
+            </div>
+        </details>
     );
 }
 
@@ -868,11 +864,11 @@ function HelpGuide() {
         >
             <h4><Lightbulb size={14} /> Quick Start Guide</h4>
             <ol className="band-plan-help-list">
-                <li>Select your license grade (<strong>Restricted</strong> or <strong>General</strong>) at the top right.</li>
-                <li>Filter by mode (<strong>Voice</strong>, <strong>CW</strong>, <strong>Digital</strong>) or tap the spectrum map.</li>
+                <li>Choose <strong>Restricted</strong> or <strong>General</strong> in the sticky filter bar.</li>
+                <li>Filter by mode (<strong>Voice</strong>, <strong>CW</strong>, <strong>Digital</strong>) or tap a spectrum segment (MF to SHF).</li>
                 <li>Enter a frequency with or without units; matching band cards are shown (e.g. 7.100, 7100, 5750, 5.725 GHz).</li>
                 <li>Tap any band card to expand sub-bands, emissions, and regulatory notes.</li>
-                <li>Compare grades using the <strong>Grade comparison</strong> panel below the header.</li>
+                <li>Expand <strong>Compare Restricted &amp; General</strong> for side-by-side privilege notes.</li>
                 <li>Use <strong>Print</strong> options for compact/detailed shack charts with QR link.</li>
             </ol>
         </div>,
@@ -890,7 +886,8 @@ function HelpGuide() {
                 onClick={() => setOpen(prev => !prev)}
             >
                 <Lightbulb size={14} />
-                New to HAM Radio?
+                <span className="band-plan-help-label-long">New to HAM Radio?</span>
+                <span className="band-plan-help-label-short">Guide</span>
             </button>
             {popup}
         </div>
@@ -911,6 +908,26 @@ export default function IndiaBandPlan() {
     const stickyRef = useRef(null);
     const listAnchorRef = useRef(null);
     const skipListScrollRef = useRef(true);
+    const printMenuRef = useRef(null);
+    const printOptionsRef = useRef(null);
+
+    const clampPrintMenuInViewport = useCallback(() => {
+        const menu = printOptionsRef.current;
+        if (!menu) return;
+        menu.style.setProperty('--print-menu-shift', '0px');
+        const rect = menu.getBoundingClientRect();
+        const margin = 12;
+        let shift = 0;
+        if (rect.right > window.innerWidth - margin) {
+            shift += window.innerWidth - margin - rect.right;
+        }
+        if (rect.left + shift < margin) {
+            shift += margin - (rect.left + shift);
+        }
+        if (shift !== 0) {
+            menu.style.setProperty('--print-menu-shift', `${shift}px`);
+        }
+    }, []);
 
     const scrollBelowSticky = useCallback((element, behavior = 'smooth') => {
         if (!element || !stickyRef.current) return false;
@@ -1107,6 +1124,39 @@ export default function IndiaBandPlan() {
         window.print();
     }, [printLayout, printIncludeLegend]);
 
+    useEffect(() => {
+        if (!printOptionsOpen) return;
+
+        const handlePointerDown = (e) => {
+            if (printMenuRef.current?.contains(e.target)) return;
+            setPrintOptionsOpen(false);
+        };
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') setPrintOptionsOpen(false);
+        };
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [printOptionsOpen]);
+
+    useLayoutEffect(() => {
+        if (!printOptionsOpen) return;
+        clampPrintMenuInViewport();
+        const onReflow = () => clampPrintMenuInViewport();
+        window.addEventListener('resize', onReflow);
+        window.visualViewport?.addEventListener('resize', onReflow);
+        window.addEventListener('scroll', onReflow, true);
+        return () => {
+            window.removeEventListener('resize', onReflow);
+            window.visualViewport?.removeEventListener('resize', onReflow);
+            window.removeEventListener('scroll', onReflow, true);
+        };
+    }, [printOptionsOpen, clampPrintMenuInViewport]);
+
     return (
         <div className="band-plan-container">
             <header className="band-plan-header no-print">
@@ -1122,14 +1172,14 @@ export default function IndiaBandPlan() {
                             India HAM Radio Band Plan
                         </h2>
                         <p className="band-plan-page-desc">
-                            Interactive spectrum chart for amateur operations in India. Based on {meta.planName} and {meta.regulatoryFramework}.
+                            NFAP-{meta.bandPlanYear} spectrum chart for India. Search a frequency, pick your grade, and tap a band for emissions and sub-bands.
                         </p>
                     </div>
                     <div className="band-plan-actions">
                         <div className="band-plan-action-row">
                             <HelpGuide />
-                            <div className="band-plan-toolbar">
-                                <div className="band-plan-print-group">
+                            <div className="band-plan-toolbar band-plan-toolbar--header">
+                                <div className="band-plan-print-group" ref={printMenuRef}>
                                     <button
                                         type="button"
                                         className="band-plan-btn"
@@ -1141,12 +1191,52 @@ export default function IndiaBandPlan() {
                                     <button
                                         type="button"
                                         className="band-plan-btn band-plan-btn-icon"
-                                        onClick={() => setPrintOptionsOpen(v => !v)}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setPrintOptionsOpen(v => !v);
+                                        }}
                                         aria-expanded={printOptionsOpen}
+                                        aria-haspopup="true"
                                         aria-label="Print options"
                                     >
                                         {printOptionsOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                                     </button>
+                                    {printOptionsOpen && (
+                                        <div
+                                            ref={printOptionsRef}
+                                            className="band-plan-print-options"
+                                            role="menu"
+                                            onPointerDown={(e) => e.stopPropagation()}
+                                        >
+                                            <div className="band-plan-print-option-row">
+                                                <span className="card-label">Layout</span>
+                                                <div className="band-plan-segmented" role="group">
+                                                    <button
+                                                        type="button"
+                                                        className={`segment-btn${printLayout === 'compact' ? ' active' : ''}`}
+                                                        onClick={() => setPrintLayout('compact')}
+                                                    >
+                                                        Compact
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={`segment-btn${printLayout === 'detailed' ? ' active' : ''}`}
+                                                        onClick={() => setPrintLayout('detailed')}
+                                                    >
+                                                        Detailed
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <label className="band-plan-checkbox">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={printIncludeLegend}
+                                                    onChange={e => setPrintIncludeLegend(e.target.checked)}
+                                                />
+                                                Include legend in print
+                                            </label>
+                                        </div>
+                                    )}
                                 </div>
                                 <button
                                     type="button"
@@ -1158,167 +1248,137 @@ export default function IndiaBandPlan() {
                                 </button>
                             </div>
                         </div>
-                        {printOptionsOpen && (
-                            <div className="band-plan-print-options">
-                                <div className="band-plan-print-option-row">
-                                    <span className="card-label">Layout</span>
-                                    <div className="band-plan-segmented" role="group">
-                                        <button
-                                            type="button"
-                                            className={`segment-btn${printLayout === 'compact' ? ' active' : ''}`}
-                                            onClick={() => setPrintLayout('compact')}
-                                        >
-                                            Compact
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`segment-btn${printLayout === 'detailed' ? ' active' : ''}`}
-                                            onClick={() => setPrintLayout('detailed')}
-                                        >
-                                            Detailed
-                                        </button>
-                                    </div>
-                                </div>
-                                <label className="band-plan-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={printIncludeLegend}
-                                        onChange={e => setPrintIncludeLegend(e.target.checked)}
-                                    />
-                                    Include legend in print
-                                </label>
-                            </div>
-                        )}
-                        <div className="band-plan-grade-selector" role="group" aria-label="License grade">
-                            <button
-                                type="button"
-                                className={`grade-btn${!isGeneral ? ' active' : ''}`}
-                                aria-pressed={!isGeneral}
-                                onClick={() => setGrade(false)}
-                            >
-                                Restricted
-                            </button>
-                            <button
-                                type="button"
-                                className={`grade-btn${isGeneral ? ' active' : ''}`}
-                                aria-pressed={isGeneral}
-                                onClick={() => setGrade(true)}
-                            >
-                                General
-                            </button>
-                        </div>
                     </div>
                 </div>
             </header>
 
-            <GradeComparison isGeneral={isGeneral} />
-
             <div className="band-plan-main">
                 <div className="band-plan-toolbar-glass no-print" ref={stickyRef}>
                     <div className="toolbar-glass-inner">
-                        <div className="toolbar-top-controls">
-                            <div className="toolbar-search">
-                                <Search size={14} className="search-icon" aria-hidden="true" />
-                                <input
-                                    id="band-plan-freq-input"
-                                    type="text"
-                                    inputMode="text"
-                                    className="search-input"
-                                    placeholder="Search freq or band (e.g. 7.100, 40m)"
-                                    value={freqQuery}
-                                    onChange={e => setFreqQuery(e.target.value)}
-                                    onKeyDown={handleFreqKeyDown}
-                                    aria-describedby={showSearchStatus ? 'band-plan-freq-search-status' : undefined}
-                                />
-                                {freqQuery && (
-                                    <button
-                                        type="button"
-                                        className="search-clear"
-                                        onClick={clearFreqSearch}
-                                        aria-label="Clear frequency search"
+                        <div className="toolbar-controls-grid">
+                            <div className="band-plan-grade-selector band-plan-grade-selector--toolbar" role="group" aria-label="License grade">
+                                <button
+                                    type="button"
+                                    className={`grade-btn${!isGeneral ? ' active' : ''}`}
+                                    aria-pressed={!isGeneral}
+                                    onClick={() => setGrade(false)}
+                                >
+                                    Restricted
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`grade-btn${isGeneral ? ' active' : ''}`}
+                                    aria-pressed={isGeneral}
+                                    onClick={() => setGrade(true)}
+                                >
+                                    General
+                                </button>
+                            </div>
+
+                            <div className="toolbar-search-stack">
+                                <div className="toolbar-search">
+                                    <Search size={14} className="search-icon" aria-hidden="true" />
+                                    <input
+                                        id="band-plan-freq-input"
+                                        type="text"
+                                        inputMode="text"
+                                        className="search-input"
+                                        placeholder="Freq or band (7.100, 40m, VHF…)"
+                                        value={freqQuery}
+                                        onChange={e => setFreqQuery(e.target.value)}
+                                        onKeyDown={handleFreqKeyDown}
+                                        aria-describedby={showSearchStatus ? 'band-plan-freq-search-status' : undefined}
+                                    />
+                                    {freqQuery && (
+                                        <button
+                                            type="button"
+                                            className="search-clear"
+                                            onClick={clearFreqSearch}
+                                            aria-label="Clear frequency search"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                                {showSearchStatus && (
+                                    <p
+                                        id="band-plan-freq-search-status"
+                                        className="toolbar-search-hint"
+                                        aria-live="polite"
+                                        title={searchResult.hint || undefined}
                                     >
-                                        <X size={14} />
-                                    </button>
+                                        {isFreqSearchInvalid && <>Invalid frequency or band name</>}
+                                        {isFreqSearchActive && searchResult.hint && !isFreqSearchInvalid && (
+                                            <>{searchResult.hint}</>
+                                        )}
+                                        {isFreqSearchActive && freqLookup?.status === 'none' && !searchResult.hint && (
+                                            <>No amateur band matches {freqSearchLabel}</>
+                                        )}
+                                        {freqLookup?.status === 'match' && !freqLookup.gradeData && (
+                                            <>Not authorized on {gradeLabel} Grade</>
+                                        )}
+                                    </p>
                                 )}
                             </div>
 
-                            <div className="toolbar-mode-segments" role="group" aria-label="Filter by mode">
-                                {modeFilters.map(m => (
+                            <div className="toolbar-mode-scroll">
+                                <div className="toolbar-mode-segments" role="group" aria-label="Filter by mode">
+                                    {modeFilters.map(m => (
+                                        <button
+                                            key={m.id}
+                                            type="button"
+                                            className={`mode-segment${modeFilter === m.id ? ' active' : ''}`}
+                                            aria-pressed={modeFilter === m.id}
+                                            aria-label={m.label}
+                                            onClick={() => { setModeFilter(m.id); setOpenCards(new Set()); }}
+                                        >
+                                            <span className="mode-segment-long">{m.label}</span>
+                                            <span className="mode-segment-short">{MODE_CHIP_SHORT[m.id]}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="toolbar-spectrum-scroll">
+                            <div className="toolbar-spectrum-scale" role="group" aria-label="Filter by frequency type">
+                                {SPECTRUM_SEGMENTS.map(segment => (
                                     <button
-                                        key={m.id}
+                                        key={segment.filter}
                                         type="button"
-                                        className={`mode-segment${modeFilter === m.id ? ' active' : ''}`}
-                                        aria-pressed={modeFilter === m.id}
-                                        aria-label={m.label}
-                                        onClick={() => { setModeFilter(m.id); setOpenCards(new Set()); }}
+                                        className={`spectrum-scale-segment${
+                                            currentFilter === 'all' ? '' :
+                                            currentFilter === segment.filter ? ' active' : ' inactive'
+                                        }`}
+                                        style={{ '--segment-color': TYPE_COLORS[segment.filter] }}
+                                        aria-label={`Filter ${segment.filter} bands`}
+                                        aria-pressed={currentFilter === segment.filter}
+                                        onClick={() => toggleFilter(segment.filter)}
                                     >
-                                        <span className="mode-segment-long">{m.label}</span>
-                                        <span className="mode-segment-short">{MODE_CHIP_SHORT[m.id]}</span>
+                                        <span className="scale-label">{segment.label}</span>
+                                        <span className="scale-range">{segment.range}</span>
                                     </button>
                                 ))}
                             </div>
-                            
+                        </div>
+
+                        <div className="toolbar-results-row">
+                            <span className="band-plan-spectrum-meta-full" aria-live="polite">{listMetaLabel}</span>
+                            <span className="band-plan-spectrum-meta-short" aria-live="polite">{listMetaShort}</span>
                             {(currentFilter !== 'all' || modeFilter !== 'all' || freqQuery) && (
                                 <button
                                     type="button"
                                     className="toolbar-reset-btn"
                                     onClick={() => { updateFilter('all'); setModeFilter('all'); clearFreqSearch(); }}
                                 >
-                                    Reset
+                                    Reset filters
                                 </button>
                             )}
-                        </div>
-
-                        <div className="toolbar-spectrum-scale" role="group" aria-label="Filter by frequency type">
-                            {SPECTRUM_SEGMENTS.map(segment => (
-                                <button
-                                    key={segment.filter}
-                                    type="button"
-                                    className={`spectrum-scale-segment${
-                                        currentFilter === 'all' ? '' :
-                                        currentFilter === segment.filter ? ' active' : ' inactive'
-                                    }`}
-                                    style={{ '--segment-color': TYPE_COLORS[segment.filter] }}
-                                    aria-label={`Filter ${segment.filter} bands`}
-                                    aria-pressed={currentFilter === segment.filter}
-                                    onClick={() => toggleFilter(segment.filter)}
-                                >
-                                    <span className="scale-label">{segment.label}</span>
-                                    <span className="scale-range">{segment.range}</span>
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="band-plan-spectrum-meta">
-                            <span className="band-plan-spectrum-meta-full" aria-live="polite">
-                                {listMetaLabel}
-                            </span>
-                            <span className="band-plan-spectrum-meta-short" aria-live="polite">
-                                {listMetaShort}
-                            </span>
                         </div>
                     </div>
                 </div>
 
-                {showSearchStatus && (
-                    <p
-                        id="band-plan-freq-search-status"
-                        className="band-plan-search-status no-print"
-                        aria-live="polite"
-                        title={searchResult.hint || undefined}
-                    >
-                        {isFreqSearchInvalid && <>Invalid frequency or band name</>}
-                        {isFreqSearchActive && searchResult.hint && !isFreqSearchInvalid && (
-                            <>{searchResult.hint}</>
-                        )}
-                        {isFreqSearchActive && freqLookup?.status === 'none' && !searchResult.hint && (
-                            <>No amateur band matches {freqSearchLabel}</>
-                        )}
-                        {freqLookup?.status === 'match' && !freqLookup.gradeData && (
-                            <>Not authorized on {gradeLabel} Grade</>
-                        )}
-                    </p>
-                )}
+                <GradeComparison isGeneral={isGeneral} />
 
                 <div ref={listAnchorRef} className="band-plan-list-anchor" aria-hidden="true" />
 

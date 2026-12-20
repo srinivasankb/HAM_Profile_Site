@@ -6,7 +6,9 @@ A high-performance, static-site generated (SSG) portal for **VU35KB** (Srinivasa
 
 ## 🚀 Features
 
-- **Personal Portal**: High-level introduction and bio on the homepage.
+- **Personal Portal**: Footer contact links (`#contact` on every page) and lazy-loaded QRZ logbook iframe on demand; DMR details on the Station page (`/station#digital`).
+- **Photo Gallery**: Dedicated `/gallery` page in top navigation; deep links (`/gallery#<filename>`) open the lightbox; home carousel shows the latest six photos.
+- **Structured data**: Event JSON-LD on the homepage; ImageObject schemas on the gallery page.
 - **Radio Journal**: A lightweight blog system using Markdown and Astro Content Collections.
 - **Station Dashboard**: Real-time telemetry for operating locations including local/UTC times, solar countdowns (sunrise/sunset), and dynamic status indicators.
 - **India Band Plan Tool**: A fully interactive, modern visualization of the National Frequency Allocation Plan (NFAP). Includes visual spectrum scaling, Voice/CW/Digital mode filters, side-by-side Restricted vs. General grade comparison, and beautiful printable shack charts.
@@ -40,7 +42,9 @@ Managed your identity, social links, and SEO metadata.
 {
   "callsign": "VU35KB",
   "name": "Srinivasan KB",
-  "social": { "twitter": "srinikb", "github": "srinivasankb" },
+  "social": { "twitter": "srinikb", "github": "srinivasankb", "instagram": "https://www.instagram.com/vu35kb" },
+  "digital": { "dmrId": "4041263", "primaryRadio": "Baofeng DM-32", "modes": ["DMR"] },
+  "contact": { "email": "...", "phone": "...", "whatsapp": "..." },
   "analytics": { "domain": "ham.srinikb.in" }
 }
 ```
@@ -164,7 +168,12 @@ You can add new menu items by providing a name, path, and icon.
    npm run build
    ```
 
-4. **Add a Blog Post**:
+4. **Gallery data sync** (`src/data/gallery.json` → `public/gallery.json` for client fetches; runs automatically before `dev` and `build`):
+   ```bash
+   npm run sync:gallery
+   ```
+
+5. **Add a Blog Post**:
    Create a new `.md` file in `src/content/blogs/`. The homepage and journal list will update automatically.
 
 ## 73 de VU35KB

@@ -1072,10 +1072,10 @@ button.nav-item {
 }
 
 .footer-contact {
-  margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  max-width: 320px;
 }
 
 .footer-link {
