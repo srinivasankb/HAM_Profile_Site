@@ -129,12 +129,9 @@ import avatarImg from '../assets/avatar.png';
          </a>
        </div>
        <div class="modern-card qrz-logbook-card" style="padding: 0; overflow: hidden; border-radius: 12px; background: #ffffff; border: 1px solid var(--border); position: relative;">
-         <div class="qrz-logbook-placeholder" id="qrz-logbook-placeholder">
+         <div class="qrz-logbook-placeholder" id="qrz-logbook-placeholder" aria-live="polite">
            <p class="qrz-logbook-placeholder-title">QRZ.com logbook</p>
-           <p class="qrz-logbook-placeholder-text">Loads on demand so the home page stays fast.</p>
-           <button type="button" class="qrz-logbook-load-btn" id="qrz-logbook-load" aria-controls="qrz-logbook-frame">
-             Load logbook
-           </button>
+           <p class="qrz-logbook-placeholder-text" id="qrz-logbook-placeholder-text">Loads when you scroll here to keep the page fast.</p>
          </div>
          <div class="iframe-container qrz-logbook-frame-wrap is-hidden" id="qrz-logbook-frame-wrap" style="height: 380px; overflow-y: auto; overflow-x: hidden;">
            <iframe id="qrz-logbook-frame" title="VU35KB QRZ logbook" align="top" frameborder="0" height="500" scrolling="yes" width="100%" loading="lazy"></iframe>
@@ -223,22 +220,48 @@ import avatarImg from '../assets/avatar.png';
 </Layout>
 
 <script is:inline>
+  const QRZ_LOGBOOK_URL = 'https://logbook.qrz.com/lbstat/VU35KB/';
+
   const initQrzLogbook = () => {
-    const btn = document.getElementById('qrz-logbook-load');
+    const card = document.querySelector('.qrz-logbook-card');
     const placeholder = document.getElementById('qrz-logbook-placeholder');
+    const placeholderText = document.getElementById('qrz-logbook-placeholder-text');
     const wrap = document.getElementById('qrz-logbook-frame-wrap');
     const frame = document.getElementById('qrz-logbook-frame');
-    if (!btn || !placeholder || !wrap || !frame || btn.dataset.bound === 'true') return;
-    btn.dataset.bound = 'true';
-    btn.addEventListener('click', () => {
-      if (!frame.src) {
-        frame.src = 'https://logbook.qrz.com/lbstat/VU35KB/';
-      }
+    if (!card || !placeholder || !wrap || !frame || card.dataset.qrzBound === 'true') return;
+    card.dataset.qrzBound = 'true';
+
+    let loaded = false;
+    const showLogbook = () => {
+      if (loaded) return;
+      loaded = true;
+      if (!frame.src) frame.src = QRZ_LOGBOOK_URL;
       placeholder.classList.add('is-hidden');
       wrap.classList.remove('is-hidden');
-      btn.setAttribute('aria-expanded', 'true');
-    });
+    };
+
+    const armLoad = () => {
+      if (loaded) return;
+      if (placeholderText) placeholderText.textContent = 'Loading logbook…';
+      showLogbook();
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            armLoad();
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '200px 0px', threshold: 0.01 }
+      );
+      observer.observe(card);
+    } else {
+      armLoad();
+    }
   };
+
   document.addEventListener('astro:page-load', initQrzLogbook);
 </script>
 
@@ -476,24 +499,6 @@ import avatarImg from '../assets/avatar.png';
     margin: 0;
     font-size: 0.88rem;
     color: var(--muted-foreground);
-  }
-
-  .qrz-logbook-load-btn {
-    margin: 0.75rem auto 0;
-    border: 1px solid var(--border);
-    background: var(--secondary);
-    color: var(--foreground);
-    border-radius: 8px;
-    padding: 0.55rem 1rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-  }
-
-  .qrz-logbook-load-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
   }
 
   .social-hero-link:hover {

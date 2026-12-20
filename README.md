@@ -6,7 +6,7 @@ A high-performance, static-site generated (SSG) portal for **VU35KB** (Srinivasa
 
 ## 🚀 Features
 
-- **Personal Portal**: Footer contact links (`#contact` on every page) and lazy-loaded QRZ logbook iframe on demand; DMR details on the Station page (`/station#digital`).
+- **Personal Portal**: Footer contact links (`#contact` on every page) and viewport-lazy QRZ logbook iframe (loads as you scroll to Latest Contacts); DMR details on the Station page (`/station#digital`).
 - **Photo Gallery**: Dedicated `/gallery` page in top navigation; deep links (`/gallery#<filename>`) open the lightbox; home carousel shows the latest six photos.
 - **Structured data**: Event JSON-LD on the homepage; ImageObject schemas on the gallery page.
 - **Radio Journal**: A lightweight blog system using Markdown and Astro Content Collections.
