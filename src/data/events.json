@@ -28,5 +28,15 @@
         "startDate": "2026-12-12",
         "endDate": "2026-12-13",
         "url": "https://larc.in/events/larc9"
+    },
+    {
+        "id": "mahameet-2027",
+        "name": "Mahameet 2027 — Annual Eyeball Meet",
+        "location": "Mahabalipuram, India",
+        "countryId": "in",
+        "venue": "Soumiyaa Mahal, Mahabalipuram",
+        "startDate": "2027-02-13",
+        "endDate": "2027-02-13",
+        "url": "https://www.mahameet.in/"
     }
 ]
