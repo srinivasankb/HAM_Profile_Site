@@ -43,6 +43,12 @@ An interactive reference aligned to NFAP-2025 and Telecommunications (Amateur Se
 - Filter by Voice, CW, and Digital modes; IARU Region 3 sub-band segments on HF/VHF.
 - Printable shack chart (compact/detailed) with QR code linking to ham.srinikb.in/india-band-plan#general or #restricted.
 
+### [Satellite Tracker](https://ham.srinikb.in/sat)
+Client-side amateur satellite pass planning:
+- Daily TLE catalog for common AMSAT birds; popular satellites surfaced first.
+- 7-day AOS/LOS table with min/max elevation filters, IST or UTC times.
+- OpenStreetMap ground track, day/night overlay, and pass map for rotator planning.
+
 ## Contact & QSL Info
 - **Email**: VU35KB@qsl.net
 - **QRZ**: [VU35KB Profile](https://www.qrz.com/db/VU35KB)

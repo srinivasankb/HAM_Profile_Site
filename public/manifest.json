@@ -45,6 +45,18 @@
                     "sizes": "192x192"
                 }
             ]
+        },
+        {
+            "name": "Satellite Tracker",
+            "short_name": "SAT",
+            "description": "Track amateur satellite passes and ground tracks",
+            "url": "/sat",
+            "icons": [
+                {
+                    "src": "/favicon.png",
+                    "sizes": "192x192"
+                }
+            ]
         }
     ],
     "categories": [

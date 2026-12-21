@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SatelliteTracker from '../components/SatelliteTracker';
+
+const title = 'Satellite Tracker | VU35KB';
+const description =
+  'Track amateur radio satellite passes with AOS and LOS predictions for the next 7 days. Client-side pass calculation from daily TLE data with ground-track map.';
+const siteUrl = 'https://ham.srinikb.in';
+---
+
+<Layout {title} {description}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'HAM Satellite Tracker',
+    description,
+    url: `${siteUrl}/sat`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    author: {
+      '@type': 'Person',
+      name: 'Srinivasan KB',
+      alternateName: 'VU35KB',
+    },
+    featureList: [
+      'Daily TLE catalog for common amateur satellites',
+      '7-day AOS and LOS pass predictions',
+      'Minimum and maximum elevation filters',
+      'Ground track map with day/night overlay',
+      'IST and UTC pass schedules',
+    ],
+  })} />
+  <SatelliteTracker client:only="react" />
+</Layout>

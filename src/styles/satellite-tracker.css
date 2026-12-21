@@ -1,0 +1,366 @@
+.sat-tracker {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+}
+
+.sat-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.sat-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sat-subtitle {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  max-width: 42rem;
+  margin: 0 auto 0.75rem;
+  line-height: 1.5;
+}
+
+.sat-tle-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.sat-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sat-popular-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.sat-chip {
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sat-chip:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.sat-chip.active {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.sat-picker {
+  position: relative;
+}
+
+.sat-picker-chevron {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.sat-picker-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+}
+
+.sat-picker-list button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sat-picker-list button:hover,
+.sat-picker-list button[aria-selected='true'] {
+  background: var(--secondary);
+}
+
+.sat-picker-list span {
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.sat-loc-tabs {
+  flex-wrap: wrap;
+}
+
+.sat-geo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.sat-loc-row {
+  flex-wrap: wrap;
+}
+
+.sat-el-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.sat-el-row .input-group {
+  flex: 1 1 120px;
+  min-width: 100px;
+}
+
+.sat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.sat-error-card {
+  margin-bottom: 1rem;
+  color: #dc2626;
+  font-size: 0.85rem;
+}
+
+.sat-next-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.05));
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sat-next-banner.in-pass {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(22, 163, 74, 0.05));
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.sat-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: sat-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sat-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+.sat-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .sat-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sat-pass-panel {
+  min-height: 200px;
+  max-height: min(520px, 70vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.sat-pass-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sat-panel-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.sat-tz-tabs {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.sat-tz-tabs .tab-btn {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.75rem;
+}
+
+.sat-pass-table-wrap {
+  overflow: auto;
+  flex: 1;
+}
+
+.sat-pass-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.sat-pass-table th {
+  text-align: left;
+  padding: 0.4rem 0.35rem;
+  color: var(--muted-foreground);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--background);
+}
+
+.sat-pass-table td {
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.sat-pass-table tr:not(.sat-day-row) {
+  cursor: pointer;
+}
+
+.sat-pass-table tr:not(.sat-day-row):hover {
+  background: var(--secondary);
+}
+
+.sat-pass-table tr.selected {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.sat-day-row td {
+  font-weight: 700;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted-foreground);
+  padding-top: 0.75rem;
+  background: var(--background);
+}
+
+.sat-pass-table .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+}
+
+.sat-empty {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.sat-map-wrapper {
+  height: 480px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .sat-map-wrapper {
+    height: 400px;
+  }
+}
+
+.sat-map-dot-icon,
+.sat-marker-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sat-help-card {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: #fafafa;
+  border-style: dashed;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.sat-help-card ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.spin {
+  animation: sat-spin 0.8s linear infinite;
+}
+
+@keyframes sat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -37,6 +37,11 @@
                 "name": "India Band Plan",
                 "path": "/india-band-plan",
                 "icon": "RadioTower"
+            },
+            {
+                "name": "Satellite Tracker",
+                "path": "/sat",
+                "icon": "Satellite"
             }
         ]
     }

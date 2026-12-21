@@ -1,5 +1,5 @@
 ---
-import { Rss, Radio, MapPin, BookText, Compass, Antenna, RadioTower, Menu, Home, Library, Wrench, ChevronDown, Cloud, Camera } from 'lucide-react';
+import { Rss, Radio, MapPin, BookText, Compass, Antenna, RadioTower, Menu, Home, Library, Wrench, ChevronDown, Cloud, Camera, Satellite } from 'lucide-react';
 import InstagramIcon from '../components/InstagramIcon.astro';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -9,7 +9,7 @@ import navData from '../data/navigation.json';
 import ogImageDefault from '../assets/vu35kb_og.png';
 import { siteGraph } from '../lib/seo-schema';
 
-const IconMap: Record<string, any> = { Home, MapPin, BookText, Library, Compass, Antenna, RadioTower, RSS: Rss, Radio, Wrench, Cloud, Camera };
+const IconMap: Record<string, any> = { Home, MapPin, BookText, Library, Compass, Antenna, RadioTower, RSS: Rss, Radio, Wrench, Cloud, Camera, Satellite };
 
 interface Props {
 	title: string;

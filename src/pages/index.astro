@@ -19,6 +19,7 @@ import {
   MapPin, 
   Compass,
   RadioTower,
+  Satellite,
   ArrowRight, 
   Award,
   ExternalLink
@@ -207,6 +208,22 @@ import avatarImg from '../assets/avatar.png';
               <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">India Band Plan</h2>
               <p style="font-size: 0.9rem; opacity: 0.9; line-height: 1.5;">
                 Explore NFAP frequency allocations, emission designators, and power limits for Indian amateur bands.
+              </p>
+            </div>
+            <div class="tool-arrow">
+              <ArrowRight size={24} />
+            </div>
+          </div>
+        </a>
+        <a href="/sat" class="modern-card tool-cta-card" aria-label="Open Satellite Tracker tool" data-astro-prefetch>
+          <div class="tool-content">
+            <div class="tool-icon">
+              <Satellite size={32} />
+            </div>
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">Satellite Tracker</h2>
+              <p style="font-size: 0.9rem; opacity: 0.9; line-height: 1.5;">
+                Plan FM and linear satellite QSOs with 7-day AOS/LOS passes, elevation filters, and ground-track maps.
               </p>
             </div>
             <div class="tool-arrow">
@@ -427,6 +444,12 @@ import avatarImg from '../assets/avatar.png';
   @media (min-width: 768px) {
     .tools-grid {
       grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .tools-grid {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 

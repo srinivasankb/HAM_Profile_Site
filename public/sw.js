@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
     '/weather',
     '/weather/index.html',
     '/india-band-plan',
+    '/sat',
     '/index.html',
     '/manifest.json',
     '/favicon.png',
