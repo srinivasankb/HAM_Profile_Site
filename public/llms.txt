@@ -9,7 +9,7 @@
 - [Station Details](https://ham.srinikb.in/station): Technical specifications of the station, including current rig, license status, and grid locations.
 - [Grid Explorer](https://ham.srinikb.in/grid): Interactive maidenhead grid square visualization for radio propagation analysis.
 - [India Band Plan](https://ham.srinikb.in/india-band-plan): NFAP-2025 interactive band chart with allocation status, mode filters, grade comparison, sub-bands, and printable shack charts.
-- [Satellite Tracker](https://ham.srinikb.in/sat): Amateur satellite pass predictor with AOS/LOS, elevation filters, and ground-track map from daily TLE data.
+- [Satellite Tracker](https://ham.srinikb.in/sat): Amateur satellite pass predictor (CelesTrak TLEs) with AOS/LOS, elevation filters, and ground-track map.
 
 ## Core Knowledge Areas
 

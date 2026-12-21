@@ -45,7 +45,7 @@ An interactive reference aligned to NFAP-2025 and Telecommunications (Amateur Se
 
 ### [Satellite Tracker](https://ham.srinikb.in/sat)
 Client-side amateur satellite pass planning:
-- Daily TLE catalog for common AMSAT birds; popular satellites surfaced first.
+- CelesTrak amateur-radio GP catalog (satellites without CelesTrak data are omitted); popular birds surfaced first.
 - 7-day AOS/LOS table with min/max elevation filters, IST or UTC times.
 - OpenStreetMap ground track, day/night overlay, and pass map for rotator planning.
 

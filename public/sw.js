@@ -44,7 +44,12 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
     // Always fetch API calls from network (never cache weather data here)
-    if (url.hostname.includes('openweathermap') || url.hostname.includes('openstreetmap') || url.hostname.includes('n8n.srinikb.in')) {
+    if (
+        url.hostname.includes('openweathermap') ||
+        url.hostname.includes('openstreetmap') ||
+        url.hostname.includes('n8n.srinikb.in') ||
+        url.hostname.includes('celestrak.org')
+    ) {
         event.respondWith(fetch(event.request));
         return;
     }

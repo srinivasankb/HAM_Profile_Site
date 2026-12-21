@@ -18,6 +18,16 @@ export function satrecFromCatalogItem(item) {
     return json2satrec(item);
 }
 
+export function getOrbitalPeriodMs(satrec) {
+    return satrec.no > 0 ? ((2 * Math.PI) / satrec.no) * 60000 : 95 * 60 * 1000;
+}
+
+export function normalizeAzimuth(deg) {
+    let a = deg % 360;
+    if (a < 0) a += 360;
+    return a;
+}
+
 export function getObserverGeodetic(latDeg, lonDeg, heightKm = 0) {
     return {
         longitude: degreesToRadians(lonDeg),
@@ -37,7 +47,7 @@ export function getLookAngles(satrec, latDeg, lonDeg, heightKm, date) {
     const look = ecfToLookAngles(observerGeodetic, positionEcf);
     if (!look) return null;
     return {
-        azimuthDeg: radiansToDegrees(look.azimuth),
+        azimuthDeg: normalizeAzimuth(radiansToDegrees(look.azimuth)),
         elevationDeg: radiansToDegrees(look.elevation),
         rangeKm: look.rangeSat,
     };
@@ -55,13 +65,13 @@ export function getSubsatellitePoint(satrec, date) {
     };
 }
 
-function refineCrossing(satrec, lat, lon, heightKm, t0, t1, minEl, findRise) {
+function refineCrossing(satrec, lat, lon, heightKm, t0, t1, thresholdEl, findRise) {
     let low = t0.getTime();
     let high = t1.getTime();
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 28; i++) {
         const mid = (low + high) / 2;
         const el = getLookAngles(satrec, lat, lon, heightKm, new Date(mid))?.elevationDeg ?? -90;
-        const above = el >= minEl;
+        const above = el >= thresholdEl;
         if (findRise) {
             if (above) high = mid;
             else low = mid;
@@ -72,6 +82,27 @@ function refineCrossing(satrec, lat, lon, heightKm, t0, t1, minEl, findRise) {
         }
     }
     return new Date((low + high) / 2);
+}
+
+function refineTca(satrec, lat, lon, heightKm, aos, los) {
+    let left = aos.getTime();
+    let right = los.getTime();
+    while (right - left > 500) {
+        const third = (right - left) / 3;
+        const m1 = left + third;
+        const m2 = right - third;
+        const e1 = getLookAngles(satrec, lat, lon, heightKm, new Date(m1))?.elevationDeg ?? -90;
+        const e2 = getLookAngles(satrec, lat, lon, heightKm, new Date(m2))?.elevationDeg ?? -90;
+        if (e1 < e2) left = m1;
+        else right = m2;
+    }
+    const tca = new Date((left + right) / 2);
+    const maxElevationDeg = getLookAngles(satrec, lat, lon, heightKm, tca)?.elevationDeg ?? 0;
+    return { tca, maxElevationDeg };
+}
+
+function azAt(satrec, lat, lon, heightKm, date) {
+    return getLookAngles(satrec, lat, lon, heightKm, date)?.azimuthDeg ?? 0;
 }
 
 /**
@@ -88,17 +119,13 @@ export function findPasses({
     maxElevationDeg = 90,
 }) {
     const passes = [];
-    const periodMs = satrec.no > 0 ? ((2 * Math.PI) / satrec.no) * 60000 : 95 * 60 * 1000;
-    const coarseStepMs = Math.max(15000, Math.min(45000, periodMs / 25));
-    const fineStepMs = 20000;
+    const periodMs = getOrbitalPeriodMs(satrec);
+    const coarseStepMs = Math.max(12000, Math.min(40000, periodMs / 30));
+    const fineStepMs = 8000;
 
     let t = new Date(start);
     let wasAbove = false;
-  let passStart = null;
-  let passMaxEl = -90;
-  let passMaxTime = null;
-  let azAos = null;
-  let azTca = null;
+    let passStart = null;
 
     const elAt = (date) => getLookAngles(satrec, lat, lon, heightKm, date)?.elevationDeg ?? -90;
 
@@ -107,39 +134,44 @@ export function findPasses({
         const above = el >= minElevationDeg;
 
         if (!wasAbove && above) {
-            const aos = refineCrossing(satrec, lat, lon, heightKm, new Date(t.getTime() - coarseStepMs), t, minElevationDeg, true);
-            passStart = aos;
-            passMaxEl = elAt(aos);
-            passMaxTime = aos;
-            azAos = getLookAngles(satrec, lat, lon, heightKm, aos)?.azimuthDeg ?? 0;
-        }
-
-        if (above && passStart) {
-            if (el > passMaxEl) {
-                passMaxEl = el;
-                passMaxTime = new Date(t);
-                azTca = getLookAngles(satrec, lat, lon, heightKm, t)?.azimuthDeg ?? azTca;
-            }
+            passStart = refineCrossing(
+                satrec,
+                lat,
+                lon,
+                heightKm,
+                new Date(t.getTime() - coarseStepMs),
+                t,
+                minElevationDeg,
+                true,
+            );
         }
 
         if (wasAbove && !above && passStart) {
-            const los = refineCrossing(satrec, lat, lon, heightKm, new Date(t.getTime() - coarseStepMs), t, minElevationDeg, false);
-            const azLos = getLookAngles(satrec, lat, lon, heightKm, los)?.azimuthDeg ?? 0;
+            const los = refineCrossing(
+                satrec,
+                lat,
+                lon,
+                heightKm,
+                new Date(t.getTime() - coarseStepMs),
+                t,
+                minElevationDeg,
+                false,
+            );
+            const { tca, maxElevationDeg } = refineTca(satrec, lat, lon, heightKm, passStart, los);
 
-            if (passMaxEl >= minElevationDeg && passMaxEl <= maxElevationDeg) {
+            if (maxElevationDeg >= minElevationDeg && maxElevationDeg <= maxElevationDeg) {
                 passes.push({
                     aos: passStart,
                     los,
-                    tca: passMaxTime,
-                    maxElevationDeg: passMaxEl,
+                    tca,
+                    maxElevationDeg,
                     durationSec: Math.round((los.getTime() - passStart.getTime()) / 1000),
-                    azimuthAosDeg: azAos ?? 0,
-                    azimuthTcaDeg: azTca ?? 0,
-                    azimuthLosDeg: azLos,
+                    azimuthAosDeg: azAt(satrec, lat, lon, heightKm, passStart),
+                    azimuthTcaDeg: azAt(satrec, lat, lon, heightKm, tca),
+                    azimuthLosDeg: azAt(satrec, lat, lon, heightKm, los),
                 });
             }
             passStart = null;
-            passMaxEl = -90;
         }
 
         wasAbove = above;
@@ -149,27 +181,127 @@ export function findPasses({
     return passes;
 }
 
-export function sampleGroundTrack(satrec, aos, los, lat, lon, heightKm, minElevationDeg, stepSec = 15) {
-    const track = [];
-    const visible = [];
-    const start = aos.getTime();
-    const end = los.getTime();
-    for (let ms = start; ms <= end; ms += stepSec * 1000) {
+/** Split [[lat,lon],...] so Leaflet does not draw world-wrap chords. */
+export function splitLatLngAtDateline(points) {
+    if (!points?.length) return [];
+    const segments = [[]];
+    for (let i = 0; i < points.length; i++) {
+        segments[segments.length - 1].push(points[i]);
+        if (i < points.length - 1) {
+            const lon1 = points[i][1];
+            const lon2 = points[i + 1][1];
+            if (Math.abs(lon2 - lon1) > 180) {
+                segments.push([]);
+            }
+        }
+    }
+    return segments.filter((s) => s.length >= 2);
+}
+
+export function sampleSkyPath(satrec, start, end, lat, lon, heightKm, stepSec = 5) {
+    const path = [];
+    for (let ms = start.getTime(); ms <= end.getTime(); ms += stepSec * 1000) {
+        const date = new Date(ms);
+        const look = getLookAngles(satrec, lat, lon, heightKm, date);
+        if (!look || look.elevationDeg < -2) continue;
+        path.push({
+            time: date,
+            azimuthDeg: look.azimuthDeg,
+            elevationDeg: look.elevationDeg,
+            rangeKm: look.rangeKm,
+        });
+    }
+    return path;
+}
+
+/**
+ * Ground track from before/after pass (fraction of orbital period each side).
+ */
+export function sampleExtendedGroundTrack(
+    satrec,
+    aos,
+    los,
+    lat,
+    lon,
+    heightKm,
+    minElevationDeg,
+    { paddingOrbits = 0.42, stepSec = 12 } = {},
+) {
+    const periodMs = getOrbitalPeriodMs(satrec);
+    const padMs = periodMs * paddingOrbits;
+    const start = new Date(aos.getTime() - padMs);
+    const end = new Date(los.getTime() + padMs);
+
+    const orbit = [];
+    const aboveHorizon = [];
+    const aboveMask = [];
+
+    for (let ms = start.getTime(); ms <= end.getTime(); ms += stepSec * 1000) {
         const date = new Date(ms);
         const point = getSubsatellitePoint(satrec, date);
         if (!point) continue;
         const el = getLookAngles(satrec, lat, lon, heightKm, date)?.elevationDeg ?? -90;
         const latLng = [point.lat, point.lon];
-        track.push(latLng);
-        if (el >= minElevationDeg) {
-            visible.push(latLng);
-        }
+        orbit.push(latLng);
+        if (el >= 0) aboveHorizon.push(latLng);
+        if (el >= minElevationDeg) aboveMask.push(latLng);
     }
-    return { track, visible };
+
+    return {
+        orbit,
+        aboveHorizon,
+        aboveMask,
+        orbitSegments: splitLatLngAtDateline(orbit),
+        aboveHorizonSegments: splitLatLngAtDateline(aboveHorizon),
+        aboveMaskSegments: splitLatLngAtDateline(aboveMask),
+        windowStart: start,
+        windowEnd: end,
+    };
+}
+
+/** @deprecated use sampleExtendedGroundTrack */
+export function sampleGroundTrack(satrec, aos, los, lat, lon, heightKm, minElevationDeg, stepSec = 15) {
+    const ext = sampleExtendedGroundTrack(satrec, aos, los, lat, lon, heightKm, minElevationDeg, {
+        paddingOrbits: 0,
+        stepSec,
+    });
+    return { track: ext.aboveHorizon, visible: ext.aboveMask };
 }
 
 export function getCurrentElevation(satrec, lat, lon, heightKm, now = new Date()) {
     return getLookAngles(satrec, lat, lon, heightKm, now)?.elevationDeg ?? null;
+}
+
+/**
+ * Subsatellite ground track: recent trail + predicted path from device time.
+ */
+export function sampleLiveGroundTrack(
+    satrec,
+    now = new Date(),
+    { trailMinutes = 18, aheadOrbits = 1, stepSec = 10 } = {},
+) {
+    const periodMs = getOrbitalPeriodMs(satrec);
+    const nowMs = now.getTime();
+    const trailMs = trailMinutes * 60 * 1000;
+    const aheadMs = periodMs * aheadOrbits;
+
+    const trail = [];
+    const ahead = [];
+
+    for (let ms = nowMs - trailMs; ms < nowMs; ms += stepSec * 1000) {
+        const point = getSubsatellitePoint(satrec, new Date(ms));
+        if (point) trail.push([point.lat, point.lon]);
+    }
+    for (let ms = nowMs; ms <= nowMs + aheadMs; ms += stepSec * 1000) {
+        const point = getSubsatellitePoint(satrec, new Date(ms));
+        if (point) ahead.push([point.lat, point.lon]);
+    }
+
+    return {
+        trailSegments: splitLatLngAtDateline(trail),
+        aheadSegments: splitLatLngAtDateline(ahead),
+        windowEnd: new Date(nowMs + aheadMs),
+    };
 }
 
 /**

@@ -2,9 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import SatelliteTracker from '../components/SatelliteTracker';
 
-const title = 'Satellite Tracker | VU35KB';
+const title = 'Amateur Radio Satellite Tracker & Doppler | VU35KB';
 const description =
-  'Track amateur radio satellite passes with AOS and LOS predictions for the next 7 days. Client-side pass calculation from daily TLE data with ground-track map.';
+  'Track amateur radio (HAM) satellite passes with live & pass Doppler shift for FM voice repeaters, APRS, SSTV, and linear transponders. Powered by CelesTrak amateur TLEs and SatNOGS DB.';
 const siteUrl = 'https://ham.srinikb.in';
 ---
 
@@ -12,7 +12,7 @@ const siteUrl = 'https://ham.srinikb.in';
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'HAM Satellite Tracker',
+    name: 'Amateur Radio Satellite Tracker',
     description,
     url: `${siteUrl}/sat`,
     applicationCategory: 'UtilitiesApplication',
@@ -24,11 +24,13 @@ const siteUrl = 'https://ham.srinikb.in';
       alternateName: 'VU35KB',
     },
     featureList: [
-      'Daily TLE catalog for common amateur satellites',
-      '7-day AOS and LOS pass predictions',
-      'Minimum and maximum elevation filters',
-      'Ground track map with day/night overlay',
-      'IST and UTC pass schedules',
+      'CelesTrak active amateur radio satellite TLE catalog',
+      'SatNOGS DB amateur transponders (FM voice, APRS, SSTV, linear, CW)',
+      'Live and pass AOS/TCA/LOS Doppler shift RX & TX tuning',
+      '7-day AOS, TCA, and LOS pass predictions with elevation mask',
+      'Ground track map with labeled satellite marker and day/night terminator',
+      'Polar sky plot with live device compass',
+      'UTC and IST pass schedules',
     ],
   })} />
   <SatelliteTracker client:only="react" />

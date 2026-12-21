@@ -1,8 +1,12 @@
 import popularNames from '../data/popular-satellites.json';
+import noradAliases from '../data/satellite-norad-aliases.json';
 
-export const SAT_TRACK_URL = 'https://n8n.srinikb.in/webhook/sat-track';
-const CACHE_KEY = 'vu35kb-sat-catalog';
-const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+/** CelesTrak GP amateur radio group (OMM JSON). */
+export const CELESTRAK_AMATEUR_URL =
+    'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=json';
+
+const CACHE_KEY = 'vu35kb-sat-catalog-v2';
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 function readCache() {
     try {
@@ -31,10 +35,41 @@ function writeCache(satellites, lastUpdated) {
 function catalogLastUpdated(satellites) {
     let max = 0;
     for (const s of satellites) {
-        const t = s.updatedAt ? new Date(s.updatedAt).getTime() : 0;
-        if (t > max) max = t;
+        const epoch = s.EPOCH ? new Date(s.EPOCH.endsWith('Z') ? s.EPOCH : `${s.EPOCH}Z`).getTime() : 0;
+        if (epoch > max) max = epoch;
     }
     return max ? new Date(max).toISOString() : null;
+}
+
+function normalizeAmsatToken(token) {
+    const trimmed = (token || '').trim();
+    const match = /^([A-Za-z]{2,})-(\d+)$/.exec(trimmed);
+    if (match) {
+        return `${match[1].toUpperCase()}-${String(parseInt(match[2], 10)).padStart(2, '0')}`;
+    }
+    return trimmed.toUpperCase();
+}
+
+/** Display name for UI (AMSAT-style when known). */
+export function deriveAmsatName(record) {
+    const norad = String(record.NORAD_CAT_ID ?? '');
+    if (noradAliases[norad]) {
+        return noradAliases[norad];
+    }
+    const objectName = record.OBJECT_NAME || '';
+    const parens = objectName.match(/\(([^)]+)\)\s*$/);
+    if (parens) {
+        return normalizeAmsatToken(parens[1]);
+    }
+    const first = objectName.split(/\s+/).filter(Boolean)[0];
+    return first || `NORAD-${norad}`;
+}
+
+function enrichCatalog(records) {
+    return records.map((record) => ({
+        ...record,
+        AMSAT_NAME: deriveAmsatName(record),
+    }));
 }
 
 function sortSatellites(satellites) {
@@ -61,15 +96,16 @@ export async function fetchSatelliteCatalog({ force = false } = {}) {
         }
     }
 
-    const response = await fetch(SAT_TRACK_URL);
+    const response = await fetch(CELESTRAK_AMATEUR_URL);
     if (!response.ok) {
-        throw new Error(`TLE catalog failed (${response.status})`);
+        throw new Error(`CelesTrak catalog failed (${response.status})`);
     }
     const data = await response.json();
-    if (!Array.isArray(data)) {
-        throw new Error('Invalid TLE catalog response');
+    if (!Array.isArray(data) || !data.length) {
+        throw new Error('CelesTrak returned no amateur satellite data');
     }
-    const satellites = sortSatellites(data);
+
+    const satellites = sortSatellites(enrichCatalog(data));
     const lastUpdated = catalogLastUpdated(satellites);
     writeCache(satellites, lastUpdated);
     return { satellites, lastUpdated, fromCache: false };
@@ -88,7 +124,11 @@ export function searchSatellites(satellites, query) {
 
 export function findSatelliteByName(satellites, amsatName) {
     const key = (amsatName || '').trim().toUpperCase();
-    return satellites.find((s) => (s.AMSAT_NAME || '').toUpperCase() === key);
+    return satellites.find((s) => {
+        const amsat = (s.AMSAT_NAME || '').toUpperCase();
+        const obj = (s.OBJECT_NAME || '').toUpperCase();
+        return amsat === key || obj.includes(key);
+    });
 }
 
 export function getPopularSatellites(satellites, limit = 8) {

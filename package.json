@@ -8,8 +8,9 @@
   },
   "scripts": {
     "sync:gallery": "node scripts/sync-gallery-json.mjs",
+    "sync:sat-transmitters": "node scripts/sync-sat-transmitters.mjs",
     "predev": "npm run sync:gallery",
-    "prebuild": "npm run sync:gallery",
+    "prebuild": "npm run sync:gallery && npm run sync:sat-transmitters",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

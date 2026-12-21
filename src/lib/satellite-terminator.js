@@ -1,5 +1,7 @@
 import { sunPos, gstime, jday, radiansToDegrees } from './satellite-vendor.js';
 
+const RAD = Math.PI / 180;
+
 function dateToJday(date) {
     return jday(
         date.getUTCFullYear(),

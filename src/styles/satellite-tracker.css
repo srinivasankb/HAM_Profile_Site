@@ -1,83 +1,211 @@
+/* ——— Satellite Tracker (revamped shell) ——— */
+
+:global(.app-content:has(.sat-tracker)) {
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.5rem clamp(0.5rem, 2vw, 1.25rem) 1.25rem;
+}
+
+.sat-tracker .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .sat-tracker {
-  max-width: 1200px;
+  --sat-gap: 0.75rem;
+  --sat-radius: 12px;
+  --sat-border: 1px solid var(--border);
+  --sat-map-h: clamp(260px, min(52vh, 56vw), 540px);
+  --sat-schedule-w: min(100%, 26.5rem);
+  --sat-config-w: 17.5rem;
+  --sat-accent: #2563eb;
+  --sat-live: #16a34a;
+  --sat-live-accent: #7c3aed;
+  --sat-fs-xs: 0.6875rem;   /* 11px */
+  --sat-fs-sm: 0.75rem;     /* 12px */
+  --sat-fs-base: 0.8125rem; /* 13px */
+  --sat-fs-md: 0.875rem;    /* 14px */
+  --sat-fs-lg: 0.9375rem;   /* 15px */
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 1rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sat-gap);
+  font-size: var(--sat-fs-base);
 }
 
-.sat-header {
-  text-align: center;
-  margin-bottom: 1.5rem;
+/* Uniform typography across all tracker inputs, labels, tabs, and headings */
+.sat-tracker .input-field,
+.sat-tracker select.input-field {
+  font-size: var(--sat-fs-base);
+  padding: 0.45rem 0.65rem;
+  min-height: 2.15rem;
+  border-radius: 8px;
 }
 
-.sat-title {
+.sat-tracker .card-label {
+  font-size: var(--sat-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sat-tracker .tab-btn {
+  font-size: var(--sat-fs-sm);
+  padding: 0.38rem 0.6rem;
+}
+
+.sat-tracker .sat-field-title {
+  font-size: var(--sat-fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sat-tracker :global(.modern-card) {
+  padding: 0;
+  gap: 0;
+  border-radius: var(--sat-radius);
+}
+
+/* Command bar */
+.sat-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--card);
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+}
+
+.sat-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.sat-bar-brand {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
+  flex-shrink: 0;
 }
 
-.sat-subtitle {
-  color: var(--muted-foreground);
-  font-size: 0.85rem;
-  max-width: 42rem;
-  margin: 0 auto 0.75rem;
-  line-height: 1.5;
+.sat-bar-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sat-accent) 10%, var(--secondary));
+  color: var(--sat-accent);
+  flex-shrink: 0;
 }
 
-.sat-tle-badge {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-  background: var(--secondary);
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-}
-
-.sat-toolbar {
+.sat-bar-brand-text {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  line-height: 1.2;
 }
 
-.sat-popular-chips {
+.sat-bar-brand-text strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sat-bar-brand-text small {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  letter-spacing: 0.01em;
+}
+
+.sat-bar-sats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.5rem 0;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding-top: 0.38rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.sat-bar-chips {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.28rem;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sat-bar-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .sat-chip {
-  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--sat-border);
   background: var(--background);
   border-radius: 999px;
-  padding: 0.25rem 0.65rem;
-  font-size: 0.72rem;
-  font-weight: 600;
+  padding: 0.22rem 0.58rem;
+  min-height: 1.75rem;
+  font-size: var(--sat-fs-sm);
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
 .sat-chip:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
 }
 
 .sat-chip.active {
-  background: rgba(37, 99, 235, 0.12);
-  border-color: #2563eb;
-  color: #2563eb;
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--background));
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
 }
 
-.sat-picker {
+.sat-bar-search {
   position: relative;
+  flex: 0 1 12.5rem;
+  min-width: 9.5rem;
+}
+
+@media (max-width: 640px) {
+  .sat-bar-search {
+    flex: 1 1 100%;
+  }
+}
+
+.sat-bar-search .input-field {
+  padding: 0.28rem 1.85rem 0.28rem 0.6rem;
+  font-size: var(--sat-fs-sm);
+  min-height: 1.75rem;
 }
 
 .sat-picker-chevron {
   position: absolute;
-  right: 0.75rem;
+  right: 0.65rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted-foreground);
@@ -86,16 +214,16 @@
 
 .sat-picker-list {
   position: absolute;
-  z-index: 20;
+  z-index: 40;
   left: 0;
   right: 0;
   top: calc(100% + 4px);
   max-height: 240px;
   overflow-y: auto;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  background: var(--card);
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
   list-style: none;
   margin: 0;
   padding: 0.25rem;
@@ -107,11 +235,11 @@
   border: none;
   background: transparent;
   padding: 0.5rem 0.65rem;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
 }
 
 .sat-picker-list button:hover,
@@ -120,84 +248,812 @@
 }
 
 .sat-picker-list span {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted-foreground);
 }
 
-.sat-loc-tabs {
+.sat-bar-actions {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }
 
-.sat-geo-btn {
+.sat-bar-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sat-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  border: var(--sat-border);
+  border-radius: 999px;
+  background: var(--background);
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.sat-icon-btn--square {
+  width: 2.1rem;
+  padding: 0;
+}
+
+.sat-icon-btn--qth {
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-icon-btn:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sat-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  border: var(--sat-border);
+  background: var(--secondary);
+}
+
+.sat-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: none;
+  background: transparent;
+  padding: 0 0.7rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  transition: background 0.15s, color 0.15s;
+}
+
+.sat-seg button.active {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.sat-seg--map button.active:first-child {
+  color: var(--sat-accent);
+}
+
+.sat-seg--map button.active:last-child {
+  color: var(--sat-live-accent);
+}
+
+/* Status ribbon */
+.sat-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--sat-radius);
+  border: var(--sat-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--card);
+}
+
+.sat-ribbon--live {
+  border-color: color-mix(in srgb, var(--sat-live) 45%, var(--border));
+  background: color-mix(in srgb, var(--sat-live) 8%, var(--card));
+}
+
+.sat-ribbon--next {
+  border-color: color-mix(in srgb, var(--sat-accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--sat-accent) 6%, var(--card));
+}
+
+.sat-ribbon-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.5rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.sat-ribbon-window {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sat-ribbon-meta {
+  color: var(--muted-foreground);
   font-size: 0.75rem;
-  font-weight: 600;
-  border: 1px dashed var(--border);
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
+}
+
+.sat-ribbon-tle {
   margin-left: auto;
+  font-size: 0.64rem;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 640px) {
+  .sat-ribbon-tle {
+    margin-left: 0;
+  }
+}
+
+/* Two-pane workspace shell (Observer & Pass filters tucked in modal) */
+.sat-shell {
+  display: grid;
+  gap: var(--sat-gap);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .sat-shell {
+    grid-template-columns: minmax(21rem, 26.5rem) minmax(0, 1fr);
+    grid-template-areas: 'schedule map';
+    align-items: stretch;
+  }
+
+  .sat-schedule {
+    grid-area: schedule;
+  }
+
+  .sat-map-pane {
+    grid-area: map;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sat-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sat-map-pane {
+    order: 1;
+  }
+
+  .sat-schedule {
+    order: 2;
+  }
+}
+
+/* Config panel */
+.sat-config {
+  background: var(--card);
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  overflow: hidden;
+}
+
+.sat-config-fold summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.sat-config-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.sat-config-chevron {
+  color: var(--muted-foreground);
+  transition: transform 0.15s;
+}
+
+.sat-config-fold[open] .sat-config-chevron {
+  transform: rotate(180deg);
+}
+
+.sat-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 0.85rem 0.85rem;
+}
+
+@media (min-width: 1100px) {
+  .sat-config-body {
+    padding: 0.85rem;
+    max-height: calc(100vh - 10rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sat-config::before {
+    content: 'Observer & filters';
+    display: block;
+    padding: 0.85rem 0.85rem 0;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+  }
+}
+
+.sat-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sat-field-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.sat-locate-primary {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sat-loc-tabs {
+  flex-wrap: nowrap;
+}
+
+.sat-loc-tabs .tab-btn {
+  white-space: nowrap;
+  font-size: 0.72rem;
+  padding: 0.4rem 0.45rem;
+}
+
+.sat-coords-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sat-coords-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.sat-apply-btn {
+  align-self: flex-start;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.75rem;
 }
 
 .sat-loc-row {
   flex-wrap: wrap;
 }
 
-.sat-el-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: flex-end;
+.sat-config .sat-loc-row {
+  flex-direction: column;
+  align-items: stretch;
 }
 
-.sat-el-row .input-group {
-  flex: 1 1 120px;
-  min-width: 100px;
+.sat-config .sat-loc-row .calc-button {
+  align-self: flex-start;
 }
 
-.sat-actions {
-  display: flex;
-  flex-wrap: wrap;
+.sat-mask-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  align-items: center;
-  margin-left: auto;
 }
 
-.sat-error-card {
-  margin-bottom: 1rem;
-  color: #dc2626;
-  font-size: 0.85rem;
-}
-
-.sat-next-banner {
+.sat-config-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sat-observer-pill {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  background: var(--secondary);
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.sat-observer-pill strong {
+  color: var(--foreground);
+}
+
+/* Schedule column */
+.sat-schedule {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--card);
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+}
+
+@media (min-width: 1024px) {
+  .sat-schedule {
+    height: 0;
+    min-height: 100%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sat-schedule {
+    min-height: min(70vh, 640px);
+  }
+}
+
+.sat-schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: var(--sat-border);
+  flex-shrink: 0;
+  background: var(--card);
+}
+
+.sat-schedule-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.sat-schedule-head h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.sat-schedule-meta {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-pass-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sat-pass-nav-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.2rem;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  padding: 0 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  border: var(--sat-border);
+  border-radius: 999px;
+  background: var(--background);
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.sat-pass-nav-btn:hover:not(:disabled) {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-pass-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sat-pass-nav-btn--accent {
+  border-color: color-mix(in srgb, var(--sat-accent) 45%, var(--border));
+  color: var(--sat-accent);
+}
+
+.sat-pass-nav-btn--live {
+  border-color: color-mix(in srgb, var(--sat-live) 45%, var(--border));
+  color: var(--sat-live);
+}
+
+.sat-detail {
+  border-bottom: var(--sat-border);
+  background: color-mix(in srgb, var(--secondary) 35%, var(--card));
+  flex-shrink: 0;
+}
+
+.sat-detail summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  list-style: none;
+  color: var(--foreground);
+}
+
+.sat-detail summary:hover {
+  background: color-mix(in srgb, var(--secondary) 60%, var(--card));
+}
+
+.sat-detail summary::-webkit-details-marker {
+  display: none;
+}
+
+.sat-detail-summary-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sat-detail-chevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.15s;
+}
+
+.sat-detail[open] .sat-detail-chevron {
+  transform: rotate(180deg);
+}
+
+.sat-detail[open] .sat-metric-grid {
+  padding: 0.1rem 0.75rem 0.6rem;
+}
+
+.sat-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.65rem;
+  margin: 0;
+}
+
+@media (min-width: 400px) {
+  .sat-metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sat-metric-grid--live {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sat-metric-cell {
+  margin: 0;
+  min-width: 0;
+}
+
+.sat-metric-cell dt {
+  margin: 0 0 0.1rem;
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.sat-metric-cell dd {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sat-metric-cell--wide {
+  grid-column: 1 / -1;
+}
+
+.sat-metric-cell--icon dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sat-az-strip {
+  display: flex;
   flex-wrap: wrap;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.05));
-  border: 1px solid rgba(37, 99, 235, 0.2);
-  font-size: 0.85rem;
+  gap: 0.35rem 0.55rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
-.sat-next-banner.in-pass {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(22, 163, 74, 0.05));
-  border-color: rgba(34, 197, 94, 0.35);
+.sat-az-strip abbr {
+  text-decoration: none;
+  font-weight: 800;
+  color: var(--muted-foreground);
+}
+
+.sat-pass-scroll {
+  flex: 1;
+  min-height: 12rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 0.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1099px) {
+  .sat-pass-scroll {
+    min-height: min(52vh, 420px);
+    max-height: min(58vh, 480px);
+  }
+}
+
+.sat-pass-listbox {
+  outline: none;
+}
+
+.sat-pass-listbox:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sat-accent) 55%, transparent);
+  border-radius: 8px;
+}
+
+/* Dense pass table */
+.sat-pass-table {
+  min-width: 23.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-pass-thead,
+.sat-pass-row {
+  display: grid;
+  grid-template-columns:
+    1.35rem
+    2.25rem
+    minmax(2.7rem, 1fr)
+    minmax(2.7rem, 1fr)
+    minmax(2.7rem, 1fr)
+    2.45rem
+    minmax(3.6rem, 1.2fr)
+    1.25rem;
+  gap: 0.2rem 0.3rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.22rem 0.25rem;
+}
+
+.sat-pass-thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border-bottom: var(--sat-border);
+  padding-top: 0.15rem;
+  padding-bottom: 0.3rem;
+}
+
+.sat-pass-day {
+  position: sticky;
+  top: 1.35rem;
+  z-index: 1;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  padding: 0.35rem 0.15rem 0.15rem;
+  background: color-mix(in srgb, var(--card) 94%, var(--secondary));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.sat-pass-row {
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 0;
+  margin: 0;
+  min-height: 1.65rem;
+  scroll-margin: 2.25rem 0 0.35rem;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.68rem;
+  color: inherit;
+  transition: background 0.1s;
+}
+
+.sat-pass-row:hover {
+  background: var(--secondary);
+}
+
+.sat-pass-row.selected {
+  background: color-mix(in srgb, var(--sat-accent) 10%, var(--background));
+  box-shadow: inset 2px 0 0 var(--sat-accent);
+}
+
+.sat-pass-row:focus-visible {
+  outline: 2px solid var(--sat-accent);
+  outline-offset: -1px;
+  z-index: 1;
+}
+
+.sat-pass-row.sat-pass-next {
+  background: color-mix(in srgb, var(--sat-accent) 5%, var(--background));
+}
+
+.sat-pass-row.sat-pass-active {
+  background: color-mix(in srgb, var(--sat-live) 8%, var(--background));
+  box-shadow: inset 2px 0 0 var(--sat-live);
+}
+
+.sat-pass-col-max {
+  font-weight: 800;
+}
+
+.sat-pass-col-time,
+.sat-pass-col-dur,
+.sat-pass-col-az {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sat-pass-col-az {
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+}
+
+.sat-pass-row.selected .sat-pass-col-az {
+  color: var(--foreground);
+}
+
+.sat-pass-col-sky {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+}
+
+.sat-pass-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 4px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sat-pass-mark--next {
+  background: var(--sat-accent);
+  color: #fff;
+}
+
+.sat-pass-mark--now {
+  color: var(--sat-live);
+  font-size: 0.75rem;
+}
+
+.sat-loading,
+.sat-empty {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.sat-error-card {
+  padding: 0.65rem 0.85rem;
+  color: #dc2626;
+  font-size: 0.85rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--sat-radius);
+  background: #fef2f2;
+}
+
+/* Map pane */
+.sat-map-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sat-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sat-map-head h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.sat-map-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+
+.sat-map-frame {
+  height: var(--sat-map-h);
+  min-height: 240px;
+  border-radius: var(--sat-radius);
+  overflow: hidden;
+  border: var(--sat-border);
+  background: var(--card);
+}
+
+.sat-sky-below {
+  padding: 0.65rem 0.85rem;
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  background: var(--card);
+}
+
+.sat-sky-below h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+/* Leaflet / map chrome */
+.sat-map-stage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  z-index: 1;
+}
+
+.sat-map-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
 }
 
 .sat-live-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--sat-live);
   animation: sat-pulse 1.2s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
 @keyframes sat-pulse {
@@ -212,124 +1068,323 @@
   }
 }
 
-.sat-main-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-items: start;
+.sat-map-pass-caption {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+  background: var(--card);
+  border-bottom: var(--sat-border);
 }
 
-@media (max-width: 900px) {
-  .sat-main-grid {
-    grid-template-columns: 1fr;
+.sat-map-pass-caption strong {
+  font-size: 0.78rem;
+}
+
+.sat-map-pass-caption span {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.sat-map-pass-detail {
+  flex: 1 1 100%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem !important;
+}
+
+.sat-map-pass-caption--live {
+  border-bottom-color: color-mix(in srgb, var(--sat-live-accent) 35%, var(--border));
+}
+
+.sat-map-stage .leaflet-container {
+  font-family: inherit;
+}
+
+.sat-map-toolbar {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 850;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sat-map-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: var(--sat-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.sat-map-tool-btn:hover:not(:disabled) {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-map-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sat-map-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 750;
+  max-width: 14rem;
+  padding: 0.5rem 0.65rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .sat-map-tool-label {
+    display: none;
   }
 }
 
-.sat-pass-panel {
-  min-height: 200px;
-  max-height: min(520px, 70vh);
+.sat-map-legend {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 1.65rem;
+  z-index: 800;
   display: flex;
-  flex-direction: column;
-}
-
-.sat-pass-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
   flex-wrap: wrap;
-}
-
-.sat-panel-title {
-  font-size: 0.95rem;
-  font-weight: 800;
-  margin: 0;
-}
-
-.sat-tz-tabs {
-  width: auto;
-  margin-bottom: 0;
-}
-
-.sat-tz-tabs .tab-btn {
-  flex: 0 0 auto;
-  padding: 0.35rem 0.75rem;
-}
-
-.sat-pass-table-wrap {
-  overflow: auto;
-  flex: 1;
-}
-
-.sat-pass-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.72rem;
-}
-
-.sat-pass-table th {
-  text-align: left;
-  padding: 0.4rem 0.35rem;
+  gap: 0.45rem 0.65rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 600;
   color: var(--muted-foreground);
-  font-weight: 700;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  background: var(--background);
+  border-radius: 8px;
+  border: var(--sat-border);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
-.sat-pass-table td {
-  padding: 0.45rem 0.35rem;
-  border-bottom: 1px solid var(--border);
+.sat-map-legend .leg {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 4px;
   vertical-align: middle;
 }
 
-.sat-pass-table tr:not(.sat-day-row) {
+.sat-map-legend .leg.orbit {
+  background: #cbd5e1;
+  opacity: 0.85;
+}
+
+.sat-map-legend .leg.horizon {
+  background: #94a3b8;
+}
+
+.sat-map-legend .leg.mask {
+  background: #38bdf8;
+  height: 4px;
+}
+
+.sat-map-legend .leg.live-ahead {
+  background: #7c3aed;
+  height: 4px;
+}
+
+.sat-map-legend .leg.live-trail {
+  background: #a78bfa;
+  opacity: 0.75;
+}
+
+.sat-polar-overlay {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 800;
+  pointer-events: none;
+  max-width: min(200px, 38vw);
+}
+
+@media (max-width: 1099px) {
+  .sat-polar-overlay {
+    display: none;
+  }
+}
+
+.sat-polar-overlay .sat-polar-wrap {
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.sat-polar-overlay .sat-polar-svg {
+  width: 168px;
+  height: auto;
+}
+
+.sat-polar-wrap {
+  background: var(--card);
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  padding: 0.5rem 0.65rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sat-polar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.5rem;
+  width: 100%;
+}
+
+.sat-polar-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.sat-compass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border: var(--sat-border);
+  border-radius: 999px;
+  background: var(--background);
   cursor: pointer;
 }
 
-.sat-pass-table tr:not(.sat-day-row):hover {
-  background: var(--secondary);
+.sat-compass-btn.active {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+  background: color-mix(in srgb, var(--sat-accent) 8%, var(--background));
 }
 
-.sat-pass-table tr.selected {
-  background: rgba(37, 99, 235, 0.1);
-}
-
-.sat-day-row td {
-  font-weight: 700;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--muted-foreground);
-  padding-top: 0.75rem;
-  background: var(--background);
-}
-
-.sat-pass-table .mono {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-}
-
-.sat-empty {
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
+.sat-compass-hint,
+.sat-compass-error {
   margin: 0;
+  width: 100%;
+  font-size: 0.62rem;
+  line-height: 1.35;
 }
 
-.sat-map-wrapper {
-  height: 480px;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  z-index: 1;
+.sat-compass-hint {
+  color: var(--muted-foreground);
 }
 
-@media (max-width: 900px) {
-  .sat-map-wrapper {
-    height: 400px;
-  }
+.sat-compass-error {
+  color: #dc2626;
+}
+
+.sat-polar-svg {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}
+
+.sat-polar-wrap--stacked .sat-polar-svg {
+  max-width: min(300px, 88vw);
+  margin: 0 auto;
+  display: block;
+}
+
+.sat-polar-horizon {
+  fill: rgba(148, 163, 184, 0.12);
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+
+.sat-polar-ring {
+  fill: none;
+  stroke: #e4e4e7;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.sat-polar-cross {
+  stroke: #e4e4e7;
+  stroke-width: 1;
+}
+
+.sat-polar-compass {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--muted-foreground);
+  text-anchor: middle;
+}
+
+.sat-polar-path-horizon {
+  stroke: #94a3b8;
+  stroke-width: 1.75;
+  stroke-dasharray: 5 4;
+  opacity: 0.85;
+}
+
+.sat-polar-path-mask {
+  stroke: #2563eb;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sat-polar-legend {
+  display: flex;
+  gap: 0.65rem;
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.sat-polar-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+.sat-polar-legend .dot.green {
+  background: #22c55e;
+}
+
+.sat-polar-legend .dot.gold {
+  background: #eab308;
+}
+
+.sat-polar-legend .dot.red {
+  background: #ef4444;
 }
 
 .sat-map-dot-icon,
@@ -338,21 +1393,726 @@
   border: none !important;
 }
 
-.sat-help-card {
-  margin-top: 1.25rem;
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  background: #fafafa;
-  border-style: dashed;
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-  line-height: 1.6;
+.sat-marker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transform: translate(-50%, -50%);
+  padding: 0.22rem 0.5rem 0.22rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border: 1.5px solid #60a5fa;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  pointer-events: auto;
 }
 
-.sat-help-card ul {
+.sat-marker-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
+}
+
+.sat-marker-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* Amateur Radio & Doppler panel */
+.sat-radio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  background: var(--card);
+}
+
+.sat-radio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.sat-radio-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sat-radio-title h3 {
   margin: 0;
-  padding-left: 1rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.sat-radio-sat {
+  color: var(--sat-accent);
+}
+
+.sat-radio-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.sat-radio-mode-tag.is-live {
+  background: color-mix(in srgb, var(--sat-live) 14%, var(--background));
+  color: var(--sat-live);
+}
+
+.sat-radio-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.sat-radio-source:hover {
+  color: var(--sat-accent);
+}
+
+.sat-radio-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sat-radio-pill {
+  border: var(--sat-border);
+  background: var(--background);
+  border-radius: 999px;
+  padding: 0.22rem 0.58rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.sat-radio-pill:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-radio-pill.active {
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--background));
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-radio-empty {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted-foreground);
+}
+
+.sat-radio-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+}
+
+.sat-tx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+  min-width: 0;
+}
+
+.sat-tx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+}
+
+.sat-tx-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.42rem;
+  border-radius: 5px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.sat-tx-badge--voice {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+.sat-tx-badge--aprs {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.sat-tx-badge--sstv {
+  background: rgba(147, 51, 234, 0.12);
+  color: #7e22ce;
+}
+
+.sat-tx-badge--linear {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.sat-tx-badge--cw {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+}
+
+.sat-tx-badge--digital {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.sat-tx-desc {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.sat-tx-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.sat-tx-meta {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.12rem 0.38rem;
+  border-radius: 4px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.sat-tx-meta--tone {
+  background: rgba(234, 179, 8, 0.16);
+  color: #a16207;
+}
+
+.sat-tx-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: var(--sat-border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.sat-tx-copy:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-tx-live-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-tx-ch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.72rem;
+}
+
+.sat-tx-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  min-width: 2.35rem;
+  padding: 0.12rem 0.34rem;
+  border-radius: 4px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+.sat-tx-dir--tx {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+.sat-tx-tuned {
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+
+.sat-tx-shift {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sat-live);
+}
+
+.sat-tx-nom {
+  font-size: 0.64rem;
+  color: var(--muted-foreground);
+  margin-left: auto;
+}
+
+.sat-tx-pass-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-tx-pass-row {
+  display: grid;
+  grid-template-columns: 2.5rem repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.68rem;
+}
+
+.sat-tx-pass-row--head {
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted-foreground);
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.sat-tx-nom-cell {
+  color: var(--muted-foreground);
+}
+
+/* Uniform control buttons */
+.sat-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  height: 2rem;
+  padding: 0 0.68rem;
+  border: var(--sat-border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.sat-ctrl-btn:hover:not(:disabled) {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-ctrl-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sat-ctrl-btn--primary {
+  background: var(--sat-accent);
+  border-color: var(--sat-accent);
+  color: #ffffff;
+}
+
+.sat-ctrl-btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sat-accent) 88%, #000000);
+  border-color: color-mix(in srgb, var(--sat-accent) 88%, #000000);
+  color: #ffffff;
+}
+
+.sat-ctrl-btn--accent {
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--background));
+  border-color: color-mix(in srgb, var(--sat-accent) 45%, var(--border));
+  color: var(--sat-accent);
+}
+
+.sat-ctrl-btn--accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sat-accent) 20%, var(--background));
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-ctrl-btn--icon {
+  width: 2rem;
+  padding: 0;
+}
+
+.sat-ctrl-btn--qth {
+  max-width: 100%;
+}
+
+.sat-ctrl-sep {
+  opacity: 0.45;
+}
+
+.sat-ctrl-mask {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+}
+
+/* Compact Radio & Doppler Summary Strip (above map) */
+.sat-radio-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border: var(--sat-border);
+  border-radius: var(--sat-radius);
+  background: var(--card);
+}
+
+.sat-radio-summary-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.sat-radio-summary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sat-accent) 11%, var(--background));
+  color: var(--sat-accent);
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.sat-radio-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.sat-radio-summary-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: var(--sat-fs-base);
+}
+
+.sat-radio-quick-freq {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 5px;
+  font-size: var(--sat-fs-sm);
+  font-weight: 700;
+  background: rgba(37, 99, 235, 0.09);
+  color: #1d4ed8;
+  white-space: nowrap;
+}
+
+.sat-radio-quick-freq--tx {
+  background: rgba(239, 68, 68, 0.09);
+  color: #b91c1c;
+}
+
+.sat-radio-summary-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.sat-radio-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  height: 1.7rem;
+  padding: 0 0.52rem;
+  border: var(--sat-border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.sat-radio-mode-chip:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-radio-mode-count {
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+  font-weight: 800;
+}
+
+.sat-radio-summary-cta {
+  margin-left: auto;
+}
+
+/* Modals (Observer & Filters, Radio & Doppler) */
+.sat-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.sat-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(88vh, 820px);
+  border-radius: 14px;
+  border: var(--sat-border);
+  background: var(--card);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.sat-modal--narrow {
+  max-width: 28rem;
+}
+
+.sat-modal--wide {
+  max-width: 54rem;
+}
+
+.sat-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.05rem;
+  border-bottom: var(--sat-border);
+  background: var(--background);
+}
+
+.sat-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--sat-accent);
+}
+
+.sat-modal-title-wrap h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--foreground);
+  line-height: 1.2;
+}
+
+.sat-modal-title-wrap p {
+  margin: 0.12rem 0 0;
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+
+.sat-modal-body {
+  padding: 1rem 1.05rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.sat-setup-modal-body .sat-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sat-setup-modal-body .sat-field-head .sat-field-title {
+  margin: 0;
+}
+
+.sat-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: var(--sat-border);
+}
+
+.sat-modal-done {
+  margin-left: auto;
+}
+
+/* Visual Doppler Arc Illustration */
+.sat-radio-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.sat-tx-card {
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sat-tx-card--active {
+  border-color: var(--sat-accent);
+  background: color-mix(in srgb, var(--sat-accent) 5%, var(--background));
+}
+
+.sat-doppler-figure {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: var(--sat-border);
+  background: color-mix(in srgb, var(--sat-accent) 4%, var(--background));
+}
+
+.sat-doppler-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.sat-doppler-head-label {
+  font-size: var(--sat-fs-sm);
+  color: var(--muted-foreground);
+}
+
+.sat-doppler-head-label strong {
+  color: var(--foreground);
+}
+
+.sat-doppler-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 132px;
+}
+
+.sat-doppler-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.sat-doppler-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.67rem;
+}
+
+.sat-doppler-pill--rx {
+  background: rgba(37, 99, 235, 0.11);
+  color: #1d4ed8;
+}
+
+.sat-doppler-pill--tx {
+  background: rgba(239, 68, 68, 0.11);
+  color: #b91c1c;
+}
+
+.sat-doppler-pill--live {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  margin-left: auto;
+}
+
+.sat-radio-modal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.sat-radio-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.sat-radio-modal-body .sat-radio-grid {
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+}
+
+@media (max-width: 640px) {
+  .sat-modal-backdrop {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .sat-modal {
+    max-height: 90vh;
+    border-radius: 14px 14px 10px 10px;
+  }
+
+  .sat-radio-summary-cta {
+    margin-left: 0;
+    width: 100%;
+  }
 }
 
 .spin {
