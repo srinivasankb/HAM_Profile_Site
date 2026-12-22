@@ -360,6 +360,7 @@ export default function SatelliteTracker() {
 
     const [catalog, setCatalog] = useState([]);
     const [catalogUpdated, setCatalogUpdated] = useState(null);
+    const [catalogSource, setCatalogSource] = useState('celestrak');
     const [catalogLoading, setCatalogLoading] = useState(true);
     const [catalogError, setCatalogError] = useState('');
     const [txByNorad, setTxByNorad] = useState({});
@@ -423,9 +424,11 @@ export default function SatelliteTracker() {
         setCatalogLoading(true);
         setCatalogError('');
         try {
-            const { satellites, lastUpdated } = await fetchSatelliteCatalog({ force });
+            const { satellites, lastUpdated, catalogSource: source } =
+                await fetchSatelliteCatalog({ force });
             setCatalog(satellites);
             setCatalogUpdated(lastUpdated);
+            setCatalogSource(source || 'celestrak');
         } catch (e) {
             setCatalogError(e.message || 'Failed to load TLE catalog');
         } finally {
@@ -1234,7 +1237,8 @@ export default function SatelliteTracker() {
                 )}
                 {catalogUpdated && (
                     <span className="sat-ribbon-tle">
-                        TLE {new Date(catalogUpdated).toLocaleString('en-GB', {
+                        TLE{catalogSource === 'amsat' ? ' · AMSAT' : ''}{' '}
+                        {new Date(catalogUpdated).toLocaleString('en-GB', {
                             day: '2-digit',
                             month: 'short',
                             hour: '2-digit',

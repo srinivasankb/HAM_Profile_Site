@@ -48,7 +48,8 @@ self.addEventListener('fetch', (event) => {
         url.hostname.includes('openweathermap') ||
         url.hostname.includes('openstreetmap') ||
         url.hostname.includes('n8n.srinikb.in') ||
-        url.hostname.includes('celestrak.org')
+        url.hostname.includes('celestrak.org') ||
+        url.hostname.includes('amsat.org')
     ) {
         event.respondWith(fetch(event.request));
         return;

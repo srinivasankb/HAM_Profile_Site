@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseAmsatDailyBulletin } from '../src/lib/amsat-tle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -14,6 +15,9 @@ const outFile = path.join(rootDir, 'public', 'sat-transmitters.json');
 
 const CELESTRAK_AMATEUR_URL =
     'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=json';
+const AMSAT_DAILY_BULLETIN_URL =
+    'https://www.amsat.org/tle/daily-bulletin.txt';
+
 const SATNOGS_TX_URL =
     'https://db.satnogs.org/api/transmitters/?status=active&format=json';
 
@@ -87,10 +91,36 @@ async function fetchJson(url) {
     return res.json();
 }
 
+async function fetchAmateurCatalog() {
+    try {
+        const data = await fetchJson(CELESTRAK_AMATEUR_URL);
+        if (!Array.isArray(data) || !data.length) throw new Error('empty CelesTrak catalog');
+        return data;
+    } catch (celestrakErr) {
+        const res = await fetch(AMSAT_DAILY_BULLETIN_URL, {
+            headers: { 'User-Agent': 'VU35KB-HAM-Profile-Sync/1.0' },
+            signal: AbortSignal.timeout(25000),
+        });
+        if (!res.ok) {
+            throw new Error(
+                `CelesTrak failed (${celestrakErr.message}); AMSAT HTTP ${res.status}`,
+            );
+        }
+        const records = parseAmsatDailyBulletin(await res.text());
+        if (!records.length) {
+            throw new Error(
+                `CelesTrak failed (${celestrakErr.message}); AMSAT bulletin had no TLEs`,
+            );
+        }
+        console.warn('[sync-sat-transmitters] Using AMSAT daily bulletin for NORAD filter');
+        return records;
+    }
+}
+
 async function main() {
     try {
         const [catalog, transmitters] = await Promise.all([
-            fetchJson(CELESTRAK_AMATEUR_URL),
+            fetchAmateurCatalog(),
             fetchJson(SATNOGS_TX_URL),
         ]);
 

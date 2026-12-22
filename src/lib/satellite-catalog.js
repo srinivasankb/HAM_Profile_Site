@@ -1,5 +1,6 @@
 import popularNames from '../data/popular-satellites.json';
 import noradAliases from '../data/satellite-norad-aliases.json';
+import { AMSAT_DAILY_BULLETIN_URL, parseAmsatDailyBulletin } from './amsat-tle.js';
 
 /** CelesTrak GP amateur radio group (OMM JSON). */
 export const CELESTRAK_AMATEUR_URL =
@@ -21,11 +22,16 @@ function readCache() {
     }
 }
 
-function writeCache(satellites, lastUpdated) {
+function writeCache(satellites, lastUpdated, catalogSource) {
     try {
         sessionStorage.setItem(
             CACHE_KEY,
-            JSON.stringify({ satellites, lastUpdated, fetchedAt: Date.now() }),
+            JSON.stringify({
+                satellites,
+                lastUpdated,
+                catalogSource,
+                fetchedAt: Date.now(),
+            }),
         );
     } catch {
         /* quota */
@@ -72,6 +78,51 @@ function enrichCatalog(records) {
     }));
 }
 
+async function fetchCelesTrakAmateurRecords() {
+    const response = await fetch(CELESTRAK_AMATEUR_URL);
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('json')) {
+        throw new Error('Unexpected non-JSON response');
+    }
+    const data = await response.json();
+    if (!Array.isArray(data) || !data.length) {
+        throw new Error('Empty catalog');
+    }
+    return data;
+}
+
+async function fetchAmsatBulletinRecords() {
+    const response = await fetch(AMSAT_DAILY_BULLETIN_URL);
+    if (!response.ok) {
+        throw new Error(`AMSAT bulletin HTTP ${response.status}`);
+    }
+    const text = await response.text();
+    const records = parseAmsatDailyBulletin(text);
+    if (!records.length) {
+        throw new Error('AMSAT bulletin contained no TLE sets');
+    }
+    return records;
+}
+
+async function fetchAmateurCatalogRecords() {
+    try {
+        const data = await fetchCelesTrakAmateurRecords();
+        return { records: data, catalogSource: 'celestrak' };
+    } catch (celestrakError) {
+        try {
+            const data = await fetchAmsatBulletinRecords();
+            return { records: data, catalogSource: 'amsat' };
+        } catch (amsatError) {
+            throw new Error(
+                `CelesTrak unavailable (${celestrakError.message}); AMSAT fallback failed (${amsatError.message})`,
+            );
+        }
+    }
+}
+
 function sortSatellites(satellites) {
     const popularIndex = new Map(popularNames.map((name, i) => [name.toUpperCase(), i]));
     return [...satellites].sort((a, b) => {
@@ -91,24 +142,18 @@ export async function fetchSatelliteCatalog({ force = false } = {}) {
             return {
                 satellites: cached.satellites,
                 lastUpdated: cached.lastUpdated,
+                catalogSource: cached.catalogSource || 'celestrak',
                 fromCache: true,
             };
         }
     }
 
-    const response = await fetch(CELESTRAK_AMATEUR_URL);
-    if (!response.ok) {
-        throw new Error(`CelesTrak catalog failed (${response.status})`);
-    }
-    const data = await response.json();
-    if (!Array.isArray(data) || !data.length) {
-        throw new Error('CelesTrak returned no amateur satellite data');
-    }
+    const { records, catalogSource } = await fetchAmateurCatalogRecords();
 
-    const satellites = sortSatellites(enrichCatalog(data));
+    const satellites = sortSatellites(enrichCatalog(records));
     const lastUpdated = catalogLastUpdated(satellites);
-    writeCache(satellites, lastUpdated);
-    return { satellites, lastUpdated, fromCache: false };
+    writeCache(satellites, lastUpdated, catalogSource);
+    return { satellites, lastUpdated, catalogSource, fromCache: false };
 }
 
 export function searchSatellites(satellites, query) {

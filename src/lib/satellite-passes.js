@@ -1,5 +1,6 @@
 import {
     json2satrec,
+    twoline2satrec,
     propagate,
     gstime,
     eciToEcf,
@@ -12,6 +13,9 @@ import {
 const MS_PER_DAY = 86400000;
 
 export function satrecFromCatalogItem(item) {
+    if (item?.TLE_LINE1 && item?.TLE_LINE2) {
+        return twoline2satrec(item.TLE_LINE1, item.TLE_LINE2);
+    }
     if (!item?.EPOCH || item.NORAD_CAT_ID == null) {
         throw new Error('Invalid catalog item');
     }
