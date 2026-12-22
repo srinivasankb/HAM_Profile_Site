@@ -12,6 +12,11 @@ import { parseAmsatDailyBulletin } from '../src/lib/amsat-tle.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const outFile = path.join(rootDir, 'public', 'sat-transmitters.json');
+const catalogFallbackFile = path.join(rootDir, 'public', 'sat-catalog-fallback.json');
+
+const args = new Set(process.argv.slice(2));
+const catalogFromFallback = args.has('--catalog-fallback');
+const strict = args.has('--strict');
 
 const CELESTRAK_AMATEUR_URL =
     'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=json';
@@ -91,7 +96,25 @@ async function fetchJson(url) {
     return res.json();
 }
 
+function loadCatalogFromFallbackFile() {
+    if (!fs.existsSync(catalogFallbackFile)) {
+        throw new Error(`missing ${path.relative(rootDir, catalogFallbackFile)}`);
+    }
+    const payload = JSON.parse(fs.readFileSync(catalogFallbackFile, 'utf8'));
+    const satellites = payload?.satellites;
+    if (!Array.isArray(satellites) || !satellites.length) {
+        throw new Error('sat-catalog-fallback.json has no satellites');
+    }
+    console.log(
+        `[sync-sat-transmitters] NORAD filter from bundled catalog (${satellites.length} sats, source=${payload.catalogSource || 'unknown'})`,
+    );
+    return satellites;
+}
+
 async function fetchAmateurCatalog() {
+    if (catalogFromFallback) {
+        return loadCatalogFromFallbackFile();
+    }
     try {
         const data = await fetchJson(CELESTRAK_AMATEUR_URL);
         if (!Array.isArray(data) || !data.length) throw new Error('empty CelesTrak catalog');
@@ -189,7 +212,7 @@ async function main() {
             `Synced ${totalTx} amateur transmitters across ${payload.satelliteCount} satellites -> public/sat-transmitters.json`,
         );
     } catch (err) {
-        if (fs.existsSync(outFile)) {
+        if (!strict && fs.existsSync(outFile)) {
             console.warn(
                 `[sync-sat-transmitters] Network sync skipped (${err.message}); keeping existing public/sat-transmitters.json`,
             );

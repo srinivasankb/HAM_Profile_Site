@@ -9,6 +9,7 @@
   "scripts": {
     "sync:gallery": "node scripts/sync-gallery-json.mjs",
     "sync:sat-transmitters": "node scripts/sync-sat-transmitters.mjs",
+    "sync:sat-transmitters:bundled": "node scripts/sync-sat-transmitters.mjs --catalog-fallback",
     "sync:sat-catalog": "node scripts/sync-sat-catalog.mjs",
     "sync:sat-catalog:amsat": "node scripts/sync-sat-catalog.mjs --amsat-only",
     "predev": "npm run sync:gallery && npm run sync:sat-catalog",

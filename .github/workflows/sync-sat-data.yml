@@ -1,10 +1,8 @@
-# Refresh AMSAT daily bulletin + parsed fallback catalog committed in-repo.
-# Browsers load /sat-catalog-fallback.json when live CelesTrak is blocked.
-name: Sync AMSAT TLE fallback
+# Daily AMSAT TLE snapshot + SatNOGS transmitter catalog (same NORAD filter as fallback TLEs).
+name: Sync satellite TLE and frequencies
 
 on:
   schedule:
-    # AMSAT keps update daily; run shortly after typical bulletin refresh (UTC).
     - cron: '15 6 * * *'
   workflow_dispatch:
 
@@ -12,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-amsat-tle
+  group: sync-sat-data
   cancel-in-progress: false
 
 jobs:
@@ -28,17 +26,23 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Fetch AMSAT bulletin and update fallback catalog
+      - name: Refresh AMSAT TLE fallback catalog
         run: npm run sync:sat-catalog -- --amsat-only
+
+      - name: Refresh SatNOGS transmitters for bundled catalog
+        run: npm run sync:sat-transmitters -- --catalog-fallback --strict
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/sat-catalog-fallback.json data/sat-amsat-daily-bulletin.txt
+          git add \
+            public/sat-catalog-fallback.json \
+            data/sat-amsat-daily-bulletin.txt \
+            public/sat-transmitters.json
           if git diff --staged --quiet; then
-            echo "No TLE changes to commit."
+            echo "No satellite data changes to commit."
             exit 0
           fi
-          git commit -m "chore(sat): refresh AMSAT TLE fallback"
+          git commit -m "chore(sat): refresh AMSAT TLE and SatNOGS frequencies"
           git push
