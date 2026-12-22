@@ -367,6 +367,28 @@
   background: color-mix(in srgb, var(--sat-accent) 6%, var(--card));
 }
 
+.sat-ribbon--clickable {
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sat-ribbon--clickable:hover {
+  border-color: var(--sat-accent);
+}
+
+.sat-pass-nav-btn--armed {
+  border-color: var(--sat-accent);
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--background));
+  color: var(--sat-accent);
+}
+
+.sat-modal-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
 .sat-ribbon-tag {
   display: inline-flex;
   align-items: center;
@@ -2123,4 +2145,448 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Operating Tools Modal (Next Up Planner, 5-Step HT & CHIRP, Alerts & Calendar) */
+.sat-tools-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.55rem 1.05rem;
+  border-bottom: var(--sat-border);
+  background: var(--background);
+}
+
+.sat-tools-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 2rem;
+  padding: 0 0.72rem;
+  border: var(--sat-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--sat-fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.sat-tools-tab:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-tools-tab.active {
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--card));
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-tools-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.sat-tools-note {
+  margin: 0;
+  font-size: var(--sat-fs-sm);
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+
+.sat-tools-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+}
+
+.sat-tools-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.sat-tools-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.sat-tools-add {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sat-tools-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sat-tools-sugg-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 1.7rem;
+  padding: 0 0.55rem;
+  border: var(--sat-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--sat-accent);
+  font-size: var(--sat-fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sat-tools-sugg-btn:hover {
+  border-color: var(--sat-accent);
+  background: color-mix(in srgb, var(--sat-accent) 10%, var(--card));
+}
+
+.sat-planner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sat-planner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.sat-planner-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-size: var(--sat-fs-sm);
+}
+
+.sat-planner-sat {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sat-accent) 12%, var(--card));
+  color: var(--sat-accent);
+  font-weight: 800;
+}
+
+.sat-planner-sat--live {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+
+.sat-planner-el {
+  font-weight: 800;
+}
+
+.sat-planner-when {
+  color: var(--muted-foreground);
+}
+
+.sat-planner-cd {
+  font-size: var(--sat-fs-xs);
+  font-weight: 700;
+  color: var(--sat-accent);
+}
+
+.sat-planner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.sat-chirp-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.sat-chirp-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sat-chirp-slot-input {
+  width: 5.5rem;
+}
+
+.sat-chirp-table-wrap {
+  max-height: 18rem;
+  overflow: auto;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.sat-chirp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sat-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sat-chirp-table th,
+.sat-chirp-table td {
+  padding: 0.42rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  white-space: nowrap;
+}
+
+.sat-chirp-table th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  font-size: var(--sat-fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.sat-alerts-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.sat-alerts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.sat-alerts-card .sat-field-title {
+  margin: 0;
+}
+
+.sat-alerts-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sat-alert-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 0.65rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--sat-accent) 45%, var(--border));
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--sat-fs-sm);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+}
+
+/* Add to Calendar Modal */
+.sat-cal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sat-cal-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sat-cal-option-btn:hover {
+  border-color: var(--sat-accent);
+  background: color-mix(in srgb, var(--sat-accent) 6%, var(--background));
+}
+
+.sat-cal-option-btn span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.sat-cal-option-btn strong {
+  font-size: var(--sat-fs-base);
+}
+
+.sat-cal-option-btn small {
+  font-size: var(--sat-fs-xs);
+  color: var(--muted-foreground);
+}
+
+.sat-cal-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--sat-fs-sm);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Pass Simulator Bar */
+.sat-map-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sat-sim-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--sat-accent) 40%, var(--border));
+  border-radius: var(--sat-radius);
+  background: color-mix(in srgb, var(--sat-accent) 4%, var(--card));
+}
+
+.sat-sim-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sat-sim-playback {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sat-sim-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--sat-fs-sm);
+}
+
+.sat-sim-clock span {
+  font-size: var(--sat-fs-xs);
+  color: var(--muted-foreground);
+}
+
+.sat-sim-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sat-sim-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--sat-accent);
+  cursor: pointer;
+}
+
+.sat-sim-mark {
+  border: var(--sat-border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  padding: 0.16rem 0.42rem;
+  font-size: var(--sat-fs-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sat-sim-mark:hover {
+  border-color: var(--sat-accent);
+  color: var(--sat-accent);
+}
+
+.sat-sim-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  font-size: var(--sat-fs-xs);
+  color: var(--muted-foreground);
+}
+
+.sat-sim-telemetry strong {
+  color: var(--foreground);
+}
+
+/* Operator Guide Modal */
+.sat-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  gap: 0.7rem;
+}
+
+.sat-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  border: var(--sat-border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.sat-guide-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: var(--sat-fs-base);
+  font-weight: 800;
+  color: var(--sat-accent);
+}
+
+.sat-guide-card-title span {
+  color: var(--foreground);
+}
+
+.sat-guide-steps {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: var(--sat-fs-sm);
+  color: var(--muted-foreground);
+  line-height: 1.4;
 }

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { Compass } from 'lucide-react';
 
-const SIZE = 200;
+const SIZE = 216;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
-const R = SIZE / 2 - 14;
+const R = SIZE / 2 - 22;
 
 function polarXY(azimuthDeg, elevationDeg) {
     const el = Math.max(0, Math.min(90, elevationDeg));
@@ -128,18 +128,67 @@ export default function SatellitePolarPlot({
                     <circle cx={CX} cy={CY} r={elToR(60)} className="sat-polar-ring" />
                     <line x1={CX} y1={CY - R} x2={CX} y2={CY + R} className="sat-polar-cross" />
                     <line x1={CX - R} y1={CY} x2={CX + R} y2={CY} className="sat-polar-cross" />
-                    <text x={CX} y={10} className="sat-polar-compass">
-                        N
+                    {/* 30° azimuth ticks around horizon */}
+                    {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+                        const rad = (deg * Math.PI) / 180;
+                        const inner = deg % 90 === 0 ? R - 5 : R - 3;
+                        const x1 = CX + inner * Math.sin(rad);
+                        const y1 = CY - inner * Math.cos(rad);
+                        const x2 = CX + R * Math.sin(rad);
+                        const y2 = CY - R * Math.cos(rad);
+                        return (
+                            <line
+                                key={deg}
+                                x1={x1}
+                                y1={y1}
+                                x2={x2}
+                                y2={y2}
+                                stroke="currentColor"
+                                strokeOpacity={deg % 90 === 0 ? 0.45 : 0.25}
+                                strokeWidth={deg % 90 === 0 ? 1.2 : 0.9}
+                            />
+                        );
+                    })}
+                    {/* Elevation ring labels */}
+                    <text x={CX + 3} y={CY - elToR(30) + 9} fontSize="7.5" fill="currentColor" opacity="0.55">
+                        30°
                     </text>
-                    <text x={SIZE - 8} y={CY + 4} className="sat-polar-compass">
-                        E
+                    <text x={CX + 3} y={CY - elToR(60) + 9} fontSize="7.5" fill="currentColor" opacity="0.55">
+                        60°
                     </text>
-                    <text x={CX} y={SIZE - 4} className="sat-polar-compass">
-                        S
+                    {/* Cardinal + intercardinal degree labels */}
+                    <text x={CX} y={13} className="sat-polar-compass">
+                        N 0°
                     </text>
-                    <text x={6} y={CY + 4} className="sat-polar-compass">
-                        W
+                    <text x={SIZE - 11} y={CY + 3} className="sat-polar-compass">
+                        90°
                     </text>
+                    <text x={CX} y={SIZE - 6} className="sat-polar-compass">
+                        S 180°
+                    </text>
+                    <text x={11} y={CY + 3} className="sat-polar-compass">
+                        270°
+                    </text>
+                    {[45, 135, 225, 315].map((deg) => {
+                        const rad = (deg * Math.PI) / 180;
+                        const lr = R + 11;
+                        const x = CX + lr * Math.sin(rad);
+                        const y = CY - lr * Math.cos(rad) + 3;
+                        return (
+                            <text
+                                key={deg}
+                                x={x}
+                                y={y}
+                                textAnchor="middle"
+                                fontSize="7.5"
+                                fontWeight="600"
+                                fill="currentColor"
+                                opacity="0.55"
+                            >
+                                {deg}°
+                            </text>
+                        );
+                    })}
                     {horizonPath && <path d={horizonPath} className="sat-polar-path-horizon" fill="none" />}
                     {maskPath && <path d={maskPath} className="sat-polar-path-mask" fill="none" />}
                     {marker(aos, '#22c55e', 'AOS')}
@@ -158,6 +207,12 @@ export default function SatellitePolarPlot({
                 <span>
                     <i className="dot red" /> LOS
                 </span>
+                {live && (
+                    <span className="mono">
+                        <i className="dot" style={{ background: '#2563eb' }} />{' '}
+                        {Math.round(live.azimuthDeg)}° az · {Math.round(live.elevationDeg)}° el
+                    </span>
+                )}
             </div>
         </div>
     );

@@ -16,14 +16,34 @@ import {
     Settings2,
     ChevronUp,
     ChevronsDown,
+    CalendarClock,
+    Bell,
+    BellRing,
+    Calendar,
+    Play,
+    Pause,
+    RotateCcw,
+    BookOpen,
     X,
 } from 'lucide-react';
 import SatelliteMap from './SatelliteMap';
 import SatellitePolarPlot from './SatellitePolarPlot';
 import SatelliteRadioPanel from './SatelliteRadioPanel';
+import SatelliteToolsModal from './SatelliteToolsModal';
+import CalendarExportModal from './CalendarExportModal';
+import SatelliteGuideModal from './SatelliteGuideModal';
 import {
+    executeCalendarExport,
+    getSavedCalendarPref,
+    pickPrimaryHtTransmitter,
+} from '../lib/satellite-tools';
+import {
+    applyDoppler,
     fetchTransmitterCatalog,
+    formatMHz,
+    formatShiftKHz,
     getRangeRateMps,
+    nominalCenterHz,
 } from '../lib/satellite-doppler';
 import {
     STATIONS,
@@ -114,13 +134,13 @@ function formatPassTime(date, tz) {
             date.toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
         );
     }
-    return date.toLocaleString('en-IN', {
+    return date.toLocaleString(undefined, {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
-        hour12: true,
-        timeZone: 'Asia/Kolkata',
+        second: '2-digit',
+        hour12: false,
     });
 }
 
@@ -130,11 +150,10 @@ function formatPassTimeShort(date, tz) {
     if (tz === 'UTC') {
         return date.toISOString().slice(11, 16);
     }
-    return date.toLocaleString('en-IN', {
+    return date.toLocaleTimeString(undefined, {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: true,
-        timeZone: 'Asia/Kolkata',
+        hour12: false,
     });
 }
 
@@ -144,13 +163,13 @@ function dayLabel(date, tz) {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
-        ...(tz === 'UTC' ? { timeZone: 'UTC' } : { timeZone: 'Asia/Kolkata' }),
+        ...(tz === 'UTC' ? { timeZone: 'UTC' } : {}),
     };
-    return date.toLocaleDateString('en-IN', opts);
+    return date.toLocaleDateString(undefined, opts);
 }
 
 function dayKey(date, tz) {
-    return date.toLocaleDateString('en-CA', tz === 'UTC' ? { timeZone: 'UTC' } : { timeZone: 'Asia/Kolkata' });
+    return date.toLocaleDateString('en-CA', tz === 'UTC' ? { timeZone: 'UTC' } : undefined);
 }
 
 function formatDuration(sec) {
@@ -364,13 +383,7 @@ export default function SatelliteTracker() {
 
     const [minEl, setMinEl] = useState(url.minEl ?? prefs.minEl ?? 10);
     const [maxEl, setMaxEl] = useState(url.maxEl ?? prefs.maxEl ?? 90);
-    const defaultTz =
-        prefs.timeZone === 'IST' || prefs.timeZone === 'UTC'
-            ? prefs.timeZone
-            : typeof Intl !== 'undefined' &&
-                Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata'
-              ? 'IST'
-              : 'UTC';
+    const defaultTz = prefs.timeZone === 'UTC' ? 'UTC' : 'Local';
     const [timeZone, setTimeZone] = useState(defaultTz);
 
     const [selectedPassId, setSelectedPassId] = useState(null);
@@ -382,6 +395,28 @@ export default function SatelliteTracker() {
     const [passDetailOpen, setPassDetailOpen] = useState(false);
     const [setupOpen, setSetupOpen] = useState(false);
     const [radioModalOpen, setRadioModalOpen] = useState(false);
+    const [toolsOpen, setToolsOpen] = useState(false);
+    const [toolsTab, setToolsTab] = useState('planner');
+    const [guideOpen, setGuideOpen] = useState(false);
+    const [calendarItem, setCalendarItem] = useState(null);
+    const [activeTx, setActiveTx] = useState(null);
+    const [simOpen, setSimOpen] = useState(false);
+    const [simOffsetSec, setSimOffsetSec] = useState(0);
+    const [simPlaying, setSimPlaying] = useState(false);
+    const [simSpeed, setSimSpeed] = useState(10);
+    const [alerts, setAlerts] = useState(() => {
+        try {
+            const raw = localStorage.getItem('ham_sat_pass_alerts_v1');
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            const now = Date.now();
+            return Array.isArray(parsed) ? parsed.filter((a) => a && a.losMs > now) : [];
+        } catch {
+            return [];
+        }
+    });
+    const armedAlertsCount = alerts.length;
+    const pendingJumpAosRef = useRef(null);
     const [refreshing, setRefreshing] = useState(false);
 
     const loadCatalog = useCallback(async (force = false) => {
@@ -524,10 +559,27 @@ export default function SatelliteTracker() {
 
     useEffect(() => {
         if (!passesWithMeta.length) return;
+        if (pendingJumpAosRef.current != null) {
+            const targetAos = pendingJumpAosRef.current;
+            const match = passesWithMeta.find((p) => Math.abs(p.aos.getTime() - targetAos) < 120000);
+            if (match) {
+                pendingJumpAosRef.current = null;
+                setSelectedPassId(match.id);
+                setMapTrackMode('pass');
+                return;
+            }
+        }
         if (!passesWithMeta.some((p) => p.id === selectedPassId)) {
             setSelectedPassId(passesWithMeta[0].id);
         }
     }, [passesWithMeta, selectedPassId]);
+
+    const handleJumpToPass = useCallback((targetSatName, targetAosMs) => {
+        pendingJumpAosRef.current = targetAosMs;
+        setSatName(targetSatName);
+        setSelectedPassId(null);
+        setMapTrackMode('pass');
+    }, []);
 
     useEffect(() => {
         if (selectedSat?.AMSAT_NAME) {
@@ -673,13 +725,73 @@ export default function SatelliteTracker() {
         return txByNorad[String(selectedSat.NORAD_CAT_ID)] || [];
     }, [selectedSat, txByNorad]);
 
+    // Reset simulator when selected pass changes
+    useEffect(() => {
+        setSimOffsetSec(0);
+        setSimPlaying(false);
+    }, [selectedPassId]);
+
+    // Simulator playback loop
+    useEffect(() => {
+        if (!simOpen || !simPlaying || !selectedPass) return;
+        const maxSec = Math.max(1, selectedPass.durationSec || 1);
+        const id = setInterval(() => {
+            setSimOffsetSec((prev) => {
+                const next = prev + simSpeed * 0.2;
+                if (next >= maxSec) {
+                    setSimPlaying(false);
+                    return maxSec;
+                }
+                return next;
+            });
+        }, 200);
+        return () => clearInterval(id);
+    }, [simOpen, simPlaying, simSpeed, selectedPass]);
+
+    const simState = useMemo(() => {
+        if (!simOpen || !selectedPass || !satrec) return null;
+        const maxSec = Math.max(1, selectedPass.durationSec || 1);
+        const clamped = Math.max(0, Math.min(maxSec, simOffsetSec));
+        const date = new Date(selectedPass.aos.getTime() + clamped * 1000);
+        const position = getSubsatellitePoint(satrec, date);
+        const look = getLookAngles(satrec, observer.lat, observer.lon, observer.heightKm, date);
+        const rr = getRangeRateMps(satrec, observer.lat, observer.lon, observer.heightKm, date);
+        const tx = activeTx || pickPrimaryHtTransmitter(selectedTransmitters);
+        const downNom = tx ? nominalCenterHz(tx.downlinkLow, tx.downlinkHigh) : null;
+        const upNom = tx ? nominalCenterHz(tx.uplinkLow, tx.uplinkHigh) : null;
+        const rx = downNom && rr ? applyDoppler(downNom, rr.rangeRateMps, 'downlink') : null;
+        const up = upNom && rr ? applyDoppler(upNom, rr.rangeRateMps, 'uplink') : null;
+        const tcaOffsetSec = Math.max(
+            0,
+            Math.min(maxSec, (selectedPass.tca.getTime() - selectedPass.aos.getTime()) / 1000),
+        );
+        return {
+            date,
+            clamped,
+            maxSec,
+            tcaOffsetSec,
+            position,
+            look,
+            rr,
+            tx,
+            rx,
+            up,
+        };
+    }, [simOpen, selectedPass, satrec, simOffsetSec, observer, activeTx, selectedTransmitters]);
+
     const polarLive = useMemo(() => {
+        if (simState?.look && simState.look.elevationDeg >= 0) {
+            return {
+                azimuthDeg: simState.look.azimuthDeg,
+                elevationDeg: simState.look.elevationDeg,
+            };
+        }
         if (!lookNow || lookNow.elevationDeg < 0) return null;
         if (mapTrackMode === 'live' || inPass) {
             return { azimuthDeg: lookNow.azimuthDeg, elevationDeg: lookNow.elevationDeg };
         }
         return null;
-    }, [lookNow, mapTrackMode, inPass]);
+    }, [simState, lookNow, mapTrackMode, inPass]);
 
     const nextPassId = nextPass.upcoming?.id ?? null;
     const activePassId = nextPass.active?.id ?? null;
@@ -840,6 +952,63 @@ export default function SatelliteTracker() {
         return () => document.removeEventListener('keydown', onKey);
     }, [setupOpen]);
 
+    const selectedPassAlertKey =
+        selectedSat && selectedPass
+            ? `${selectedSat.NORAD_CAT_ID}-${selectedPass.aos.getTime()}`
+            : null;
+    const isSelectedPassArmed = Boolean(
+        selectedPassAlertKey && alerts.some((a) => a.key === selectedPassAlertKey),
+    );
+
+    const toggleSelectedPassAlert = () => {
+        if (!selectedSat || !selectedPass) return;
+        const aosMs = selectedPass.aos.getTime();
+        const losMs = selectedPass.los.getTime();
+        const key = `${selectedSat.NORAD_CAT_ID}-${aosMs}`;
+        setAlerts((prev) => {
+            if (prev.some((a) => a.key === key)) {
+                return prev.filter((a) => a.key !== key);
+            }
+            return [
+                ...prev,
+                {
+                    key,
+                    satName: selectedSat.AMSAT_NAME,
+                    noradId: String(selectedSat.NORAD_CAT_ID),
+                    aosMs,
+                    losMs,
+                    maxEl: selectedPass.maxElevationDeg.toFixed(0),
+                    fired: false,
+                },
+            ].sort((a, b) => a.aosMs - b.aosMs);
+        });
+    };
+
+    const handleRequestCalendar = useCallback(
+        (item) => {
+            if (!item?.pass) return;
+            const saved = getSavedCalendarPref();
+            if (saved) {
+                executeCalendarExport(saved, item, observerLabel);
+            } else {
+                setCalendarItem(item);
+            }
+        },
+        [observerLabel],
+    );
+
+    const exportSelectedPassIcs = () => {
+        if (!selectedSat || !selectedPass) return;
+        const tx =
+            activeTx || pickPrimaryHtTransmitter(txByNorad[String(selectedSat.NORAD_CAT_ID)] || []);
+        handleRequestCalendar({
+            satName: selectedSat.AMSAT_NAME,
+            noradId: selectedSat.NORAD_CAT_ID,
+            pass: selectedPass,
+            tx,
+        });
+    };
+
     const maskLabel = `${Number(minEl) || 0}°–${Number(maxEl) || 90}°`;
 
     return (
@@ -870,17 +1039,17 @@ export default function SatelliteTracker() {
                         <div className="sat-seg" role="group" aria-label="Time zone">
                             <button
                                 type="button"
+                                className={timeZone === 'Local' ? 'active' : ''}
+                                onClick={() => setTimeZone('Local')}
+                            >
+                                Local
+                            </button>
+                            <button
+                                type="button"
                                 className={timeZone === 'UTC' ? 'active' : ''}
                                 onClick={() => setTimeZone('UTC')}
                             >
                                 UTC
-                            </button>
-                            <button
-                                type="button"
-                                className={timeZone === 'IST' ? 'active' : ''}
-                                onClick={() => setTimeZone('IST')}
-                            >
-                                IST
                             </button>
                         </div>
                         <div className="sat-bar-icon-group">
@@ -902,6 +1071,29 @@ export default function SatelliteTracker() {
                                 aria-label="Refresh TLE catalog"
                             >
                                 {refreshing ? <Loader2 size={15} className="spin" /> : <RefreshCw size={15} />}
+                            </button>
+                            <button
+                                type="button"
+                                className="sat-ctrl-btn"
+                                onClick={() => setGuideOpen(true)}
+                                title="Quick step-by-step operator guide"
+                                aria-label="Open operator guide"
+                            >
+                                <BookOpen size={14} aria-hidden />
+                                <span>Guide</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="sat-ctrl-btn sat-ctrl-btn--accent"
+                                onClick={() => {
+                                    setToolsTab('planner');
+                                    setToolsOpen(true);
+                                }}
+                                title="Multi-satellite Next Up planner, batch CHIRP & pass alerts"
+                                aria-label="Open Next Up planner and tools"
+                            >
+                                <CalendarClock size={14} aria-hidden />
+                                <span>Next Up{armedAlertsCount > 0 ? ` (${armedAlertsCount})` : ''}</span>
                             </button>
                             <button
                                 type="button"
@@ -975,9 +1167,36 @@ export default function SatelliteTracker() {
             </header>
 
             <div
-                className={`sat-ribbon${inPass ? ' sat-ribbon--live' : ''}${!inPass && nextPass.upcoming ? ' sat-ribbon--next' : ''}`}
+                className={`sat-ribbon${inPass ? ' sat-ribbon--live sat-ribbon--clickable' : ''}${!inPass && nextPass.upcoming ? ' sat-ribbon--next sat-ribbon--clickable' : ''}`}
                 aria-live="polite"
-                role="status"
+                role={inPass || nextPass.upcoming ? 'button' : 'status'}
+                tabIndex={inPass || nextPass.upcoming ? 0 : undefined}
+                onClick={() => {
+                    if (inPass) {
+                        setMapTrackMode('live');
+                    } else if (nextPass.upcoming) {
+                        setSelectedPassId(nextPass.upcoming.id);
+                        setMapTrackMode('pass');
+                    }
+                }}
+                onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    if (inPass) {
+                        e.preventDefault();
+                        setMapTrackMode('live');
+                    } else if (nextPass.upcoming) {
+                        e.preventDefault();
+                        setSelectedPassId(nextPass.upcoming.id);
+                        setMapTrackMode('pass');
+                    }
+                }}
+                title={
+                    inPass
+                        ? 'Click to switch to Live ground track & Doppler'
+                        : nextPass.upcoming
+                          ? 'Click to select the next upcoming pass'
+                          : undefined
+                }
             >
                 <span className="sat-ribbon-tag">
                     {selectedSat?.AMSAT_NAME || 'Satellite'} · {maskLabel}
@@ -1015,12 +1234,13 @@ export default function SatelliteTracker() {
                 )}
                 {catalogUpdated && (
                     <span className="sat-ribbon-tle">
-                        TLE {new Date(catalogUpdated).toLocaleString('en-IN', {
+                        TLE {new Date(catalogUpdated).toLocaleString('en-GB', {
                             day: '2-digit',
                             month: 'short',
                             hour: '2-digit',
                             minute: '2-digit',
-                            timeZone: 'Asia/Kolkata',
+                            hour12: false,
+                            ...(timeZone === 'UTC' ? { timeZone: 'UTC' } : {}),
                         })}
                     </span>
                 )}
@@ -1068,6 +1288,38 @@ export default function SatelliteTracker() {
                                 >
                                     <ChevronDown size={15} aria-hidden />
                                 </button>
+                                {selectedPass && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="sat-pass-nav-btn"
+                                            onClick={exportSelectedPassIcs}
+                                            title="Add selected pass to calendar (.ics)"
+                                            aria-label="Export selected pass to calendar"
+                                        >
+                                            <Calendar size={14} aria-hidden />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`sat-pass-nav-btn${isSelectedPassArmed ? ' sat-pass-nav-btn--armed' : ''}`}
+                                            onClick={toggleSelectedPassAlert}
+                                            title={
+                                                isSelectedPassArmed
+                                                    ? 'Remove 5-min pre-AOS alert'
+                                                    : 'Set 5-min pre-AOS alert for selected pass'
+                                            }
+                                            aria-label={
+                                                isSelectedPassArmed ? 'Remove pass alert' : 'Arm pass alert'
+                                            }
+                                        >
+                                            {isSelectedPassArmed ? (
+                                                <BellRing size={14} aria-hidden />
+                                            ) : (
+                                                <Bell size={14} aria-hidden />
+                                            )}
+                                        </button>
+                                    </>
+                                )}
                                 {nextPassId && nextPassId !== selectedPassId && (
                                     <button
                                         type="button"
@@ -1237,50 +1489,215 @@ export default function SatelliteTracker() {
                         mapTrackMode={mapTrackMode}
                         inPass={inPass}
                         liveRangeRateMps={liveRangeRate?.rangeRateMps ?? null}
+                        observerLabel={observerLabel}
                         modalOpen={radioModalOpen}
                         onOpenModal={() => setRadioModalOpen(true)}
                         onCloseModal={() => setRadioModalOpen(false)}
+                        onOpenBatchTools={(targetTab) => {
+                            setToolsTab(targetTab || 'planner');
+                            setToolsOpen(true);
+                        }}
+                        onActiveTxChange={setActiveTx}
+                        onRequestCalendar={handleRequestCalendar}
                     />
                     <header className="sat-map-head">
                         <div>
-                            <h2>{mapTrackMode === 'live' ? 'Live ground track' : 'Pass ground track'}</h2>
+                            <h2>
+                                {simOpen
+                                    ? 'Pass Simulator'
+                                    : mapTrackMode === 'live'
+                                      ? 'Live ground track'
+                                      : 'Pass ground track'}
+                            </h2>
                             <p className="mono">{observerLabel}</p>
                         </div>
-                        <div
-                            className="sat-seg sat-seg--map"
-                            role="tablist"
-                            aria-label="Map display mode"
-                        >
-                            <button
-                                type="button"
-                                role="tab"
-                                id="sat-view-pass"
-                                aria-selected={mapTrackMode === 'pass'}
-                                aria-controls="sat-visual-panel"
-                                className={mapTrackMode === 'pass' ? 'active' : ''}
-                                onClick={() => setMapTrackMode('pass')}
+                        <div className="sat-map-head-controls">
+                            {selectedPass && (
+                                <button
+                                    type="button"
+                                    className={`sat-ctrl-btn${simOpen ? ' sat-ctrl-btn--primary' : ' sat-ctrl-btn--accent'}`}
+                                    onClick={() => {
+                                        setSimOpen((v) => {
+                                            const next = !v;
+                                            if (next) setMapTrackMode('pass');
+                                            else setSimPlaying(false);
+                                            return next;
+                                        });
+                                    }}
+                                    title="Simulate pass timeline with live position, compass & Doppler"
+                                >
+                                    <Play size={13} aria-hidden />
+                                    <span>Simulator</span>
+                                </button>
+                            )}
+                            <div
+                                className="sat-seg sat-seg--map"
+                                role="tablist"
+                                aria-label="Map display mode"
                             >
-                                <MapIcon size={15} aria-hidden /> Pass
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                id="sat-view-live"
-                                aria-selected={mapTrackMode === 'live'}
-                                aria-controls="sat-visual-panel"
-                                className={mapTrackMode === 'live' ? 'active' : ''}
-                                onClick={() => setMapTrackMode('live')}
-                            >
-                                <Radio size={15} aria-hidden /> Live
-                            </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="sat-view-pass"
+                                    aria-selected={mapTrackMode === 'pass'}
+                                    aria-controls="sat-visual-panel"
+                                    className={mapTrackMode === 'pass' ? 'active' : ''}
+                                    onClick={() => setMapTrackMode('pass')}
+                                >
+                                    <MapIcon size={15} aria-hidden /> Pass
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="sat-view-live"
+                                    aria-selected={mapTrackMode === 'live'}
+                                    aria-controls="sat-visual-panel"
+                                    className={mapTrackMode === 'live' ? 'active' : ''}
+                                    onClick={() => {
+                                        setSimOpen(false);
+                                        setSimPlaying(false);
+                                        setMapTrackMode('live');
+                                    }}
+                                >
+                                    <Radio size={15} aria-hidden /> Live
+                                </button>
+                            </div>
                         </div>
                     </header>
+
+                    {simOpen && simState && (
+                        <section className="sat-sim-bar" aria-label="Pass simulator controls">
+                            <div className="sat-sim-top">
+                                <div className="sat-sim-playback">
+                                    <button
+                                        type="button"
+                                        className="sat-ctrl-btn sat-ctrl-btn--primary"
+                                        onClick={() => {
+                                            if (simState.clamped >= simState.maxSec) setSimOffsetSec(0);
+                                            setSimPlaying((p) => !p);
+                                        }}
+                                    >
+                                        {simPlaying ? <Pause size={13} /> : <Play size={13} />}
+                                        <span>{simPlaying ? 'Pause' : 'Play'}</span>
+                                    </button>
+                                    <div className="sat-seg" role="group" aria-label="Simulation speed">
+                                        {[1, 5, 10, 30].map((spd) => (
+                                            <button
+                                                key={spd}
+                                                type="button"
+                                                className={simSpeed === spd ? 'active' : ''}
+                                                onClick={() => setSimSpeed(spd)}
+                                            >
+                                                {spd}×
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="sat-ctrl-btn sat-ctrl-btn--icon"
+                                        onClick={() => {
+                                            setSimPlaying(false);
+                                            setSimOffsetSec(0);
+                                        }}
+                                        title="Reset to AOS"
+                                        aria-label="Reset simulator to AOS"
+                                    >
+                                        <RotateCcw size={13} />
+                                    </button>
+                                </div>
+                                <div className="sat-sim-clock mono">
+                                    <strong>
+                                        {formatPassTime(simState.date, timeZone)} {timeZone}
+                                    </strong>
+                                    <span>
+                                        +{formatDuration(simState.clamped)} / {formatDuration(simState.maxSec)}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="sat-ctrl-btn sat-ctrl-btn--icon"
+                                    onClick={() => {
+                                        setSimPlaying(false);
+                                        setSimOpen(false);
+                                    }}
+                                    title="Close simulator"
+                                    aria-label="Close simulator"
+                                >
+                                    <X size={14} />
+                                </button>
+                            </div>
+
+                            <div className="sat-sim-scrubber">
+                                <button
+                                    type="button"
+                                    className="sat-sim-mark"
+                                    onClick={() => setSimOffsetSec(0)}
+                                >
+                                    AOS
+                                </button>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={simState.maxSec}
+                                    step={1}
+                                    value={simState.clamped}
+                                    onChange={(e) => {
+                                        setSimPlaying(false);
+                                        setSimOffsetSec(Number(e.target.value));
+                                    }}
+                                    aria-label="Pass timeline scrubber"
+                                    className="sat-sim-range"
+                                />
+                                <button
+                                    type="button"
+                                    className="sat-sim-mark"
+                                    onClick={() => setSimOffsetSec(simState.tcaOffsetSec)}
+                                >
+                                    TCA
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sat-sim-mark"
+                                    onClick={() => setSimOffsetSec(simState.maxSec)}
+                                >
+                                    LOS
+                                </button>
+                            </div>
+
+                            <div className="sat-sim-telemetry mono">
+                                {simState.look && (
+                                    <span>
+                                        <strong>El {simState.look.elevationDeg.toFixed(1)}°</strong> · Az{' '}
+                                        {simState.look.azimuthDeg.toFixed(0)}° ·{' '}
+                                        {simState.look.rangeKm.toFixed(0)} km
+                                    </span>
+                                )}
+                                {simState.position && (
+                                    <span>
+                                        Sub-sat {simState.position.lat.toFixed(2)}°,{' '}
+                                        {simState.position.lon.toFixed(2)}°
+                                    </span>
+                                )}
+                                {simState.rx && (
+                                    <span className="sat-radio-quick-freq">
+                                        RX {formatMHz(simState.rx.shiftedHz, 3)} ({formatShiftKHz(simState.rx.shiftHz)})
+                                    </span>
+                                )}
+                                {simState.up && (
+                                    <span className="sat-radio-quick-freq sat-radio-quick-freq--tx">
+                                        TX {formatMHz(simState.up.shiftedHz, 3)} ({formatShiftKHz(simState.up.shiftHz)})
+                                    </span>
+                                )}
+                            </div>
+                        </section>
+                    )}
+
                     <div className="sat-map-frame" id="sat-visual-panel" role="tabpanel">
                         <SatelliteMap
                             observer={observer}
                             trackData={mapTrackMode === 'pass' ? selectedPass?.trackData : null}
                             selectedPass={selectedPass}
-                            satellitePosition={satellitePosition}
+                            satellitePosition={simState?.position || satellitePosition}
                             satName={selectedSat?.AMSAT_NAME || satName}
                             liveTrackData={liveTrackData}
                             mapTrackMode={mapTrackMode}
@@ -1527,6 +1944,32 @@ export default function SatelliteTracker() {
                     </div>
                 </div>
             )}
+            <SatelliteToolsModal
+                open={toolsOpen}
+                onClose={() => setToolsOpen(false)}
+                initialTab={toolsTab}
+                catalog={catalog}
+                popular={popular}
+                txCatalog={txByNorad}
+                observer={observer}
+                observerLabel={observerLabel}
+                minEl={Number(minEl) || 0}
+                maxEl={Number(maxEl) || 90}
+                timeZone={timeZone}
+                selectedSat={selectedSat}
+                selectedPass={selectedPass}
+                passesWithMeta={passesWithMeta}
+                alerts={alerts}
+                setAlerts={setAlerts}
+                onJumpToPass={handleJumpToPass}
+                onRequestCalendar={handleRequestCalendar}
+            />
+            <CalendarExportModal
+                item={calendarItem}
+                observerLabel={observerLabel}
+                onClose={() => setCalendarItem(null)}
+            />
+            <SatelliteGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
         </div>
     );
 }

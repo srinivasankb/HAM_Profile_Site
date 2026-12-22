@@ -13,6 +13,8 @@ import {
     ArrowDownLeft,
     ArrowUpRight,
     SlidersHorizontal,
+    Calendar,
+    Download,
 } from 'lucide-react';
 import {
     CATEGORY_META,
@@ -23,6 +25,12 @@ import {
     formatShiftKHz,
     nominalCenterHz,
 } from '../lib/satellite-doppler';
+import {
+    buildChirpCsv,
+    buildFiveStepForTransmitter,
+    buildPassesIcs,
+    triggerFileDownload,
+} from '../lib/satellite-tools';
 
 const CATEGORY_ICONS = {
     voice: Mic,
@@ -178,13 +186,24 @@ export default function SatelliteRadioPanel({
     mapTrackMode,
     inPass,
     liveRangeRateMps,
+    observerLabel = '',
     modalOpen,
     onOpenModal,
     onCloseModal,
+    onOpenBatchTools = null,
+    onActiveTxChange = null,
+    onRequestCalendar = null,
 }) {
     const [activeCategory, setActiveCategory] = useState('all');
     const [selectedTxId, setSelectedTxId] = useState(null);
+    const [detailTab, setDetailTab] = useState('doppler');
+    const [htStartSlot, setHtStartSlot] = useState(1);
+    const [htStepHz, setHtStepHz] = useState(5000);
     const [copiedId, setCopiedId] = useState(null);
+
+    useEffect(() => {
+        setSelectedTxId(null);
+    }, [noradId]);
 
     useEffect(() => {
         if (!modalOpen) return;
@@ -226,6 +245,10 @@ export default function SatelliteRadioPanel({
         }
         return visibleTx[0] || primaryTx;
     }, [selectedTxId, transmitters, visibleTx, primaryTx]);
+
+    useEffect(() => {
+        onActiveTxChange?.(activeTx || null);
+    }, [activeTx, onActiveTxChange]);
 
     const showLiveDoppler = (mapTrackMode === 'live' || inPass) && liveRangeRateMps != null;
 
@@ -298,25 +321,25 @@ export default function SatelliteRadioPanel({
                     <div className="sat-radio-summary-copy">
                         <div className="sat-radio-summary-line">
                             <strong>{satName || 'Satellite'} Radio</strong>
-                            {primaryTx ? (
+                            {activeTx ? (
                                 <>
-                                    <span className={`sat-tx-badge sat-tx-badge--${primaryTx.category}`}>
-                                        {CATEGORY_META[primaryTx.category]?.short || primaryTx.category}
+                                    <span className={`sat-tx-badge sat-tx-badge--${activeTx.category}`}>
+                                        {CATEGORY_META[activeTx.category]?.short || activeTx.category}
                                     </span>
-                                    {primaryPreview?.downNom && (
+                                    {activePreview?.downNom && (
                                         <span className="sat-radio-quick-freq mono">
                                             <ArrowDownLeft size={12} aria-hidden />
-                                            RX {formatMHz(primaryPreview.liveRx?.shiftedHz || primaryPreview.downNom, 3)}
+                                            RX {formatMHz(activePreview.liveRx?.shiftedHz || activePreview.downNom, 3)}
                                         </span>
                                     )}
-                                    {primaryPreview?.upNom && (
+                                    {activePreview?.upNom && (
                                         <span className="sat-radio-quick-freq sat-radio-quick-freq--tx mono">
                                             <ArrowUpRight size={12} aria-hidden />
-                                            TX {formatMHz(primaryPreview.liveTx?.shiftedHz || primaryPreview.upNom, 3)}
+                                            TX {formatMHz(activePreview.liveTx?.shiftedHz || activePreview.upNom, 3)}
                                         </span>
                                     )}
-                                    {primaryTx.ctcss && (
-                                        <span className="sat-tx-meta sat-tx-meta--tone">PL {primaryTx.ctcss}</span>
+                                    {activeTx.ctcss && (
+                                        <span className="sat-tx-meta sat-tx-meta--tone">PL {activeTx.ctcss}</span>
                                     )}
                                 </>
                             ) : (
@@ -445,13 +468,163 @@ export default function SatelliteRadioPanel({
                                             </select>
                                         </div>
                                     )}
-                                    <DopplerIllustration
-                                        primaryTx={activeTx}
-                                        passDoppler={activePreview?.passDoppler}
-                                        liveRx={activePreview?.liveRx}
-                                        liveTx={activePreview?.liveTx}
-                                        showLive={showLiveDoppler}
-                                    />
+                                    <div className="sat-tools-tabs" role="tablist" aria-label="Selected channel actions">
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={detailTab === 'doppler'}
+                                            className={`sat-tools-tab${detailTab === 'doppler' ? ' active' : ''}`}
+                                            onClick={() => setDetailTab('doppler')}
+                                        >
+                                            <Waves size={13} aria-hidden />
+                                            <span>Doppler Curve</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={detailTab === 'ht'}
+                                            className={`sat-tools-tab${detailTab === 'ht' ? ' active' : ''}`}
+                                            onClick={() => setDetailTab('ht')}
+                                        >
+                                            <Radio size={13} aria-hidden />
+                                            <span>5-Step HT &amp; CHIRP</span>
+                                        </button>
+                                        {selectedPass && (
+                                            <button
+                                                type="button"
+                                                className="sat-ctrl-btn"
+                                                onClick={() => {
+                                                    const item = {
+                                                        satName: satName || 'SAT',
+                                                        noradId,
+                                                        pass: selectedPass,
+                                                        tx: activeTx,
+                                                    };
+                                                    if (onRequestCalendar) {
+                                                        onRequestCalendar(item);
+                                                    } else {
+                                                        const ics = buildPassesIcs([item], observerLabel);
+                                                        const safe = String(satName || 'sat').replace(/[^A-Za-z0-9_-]/g, '');
+                                                        triggerFileDownload(`${safe}-pass.ics`, ics, 'text/calendar;charset=utf-8');
+                                                    }
+                                                }}
+                                                title="Add selected pass with this channel's frequencies to calendar"
+                                            >
+                                                <Calendar size={13} aria-hidden />
+                                                <span>Add to Calendar</span>
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {detailTab === 'doppler' && (
+                                        <DopplerIllustration
+                                            primaryTx={activeTx}
+                                            passDoppler={activePreview?.passDoppler}
+                                            liveRx={activePreview?.liveRx}
+                                            liveTx={activePreview?.liveTx}
+                                            showLive={showLiveDoppler}
+                                        />
+                                    )}
+
+                                    {detailTab === 'ht' && (() => {
+                                        const htRows = buildFiveStepForTransmitter({
+                                            satName: satName || 'SAT',
+                                            satrec,
+                                            tx: activeTx,
+                                            startSlot: htStartSlot,
+                                            stepHz: htStepHz,
+                                        });
+                                        return (
+                                            <div className="sat-tools-section">
+                                                <div className="sat-tools-toolbar">
+                                                    <div className="sat-chirp-opts">
+                                                        <label className="sat-chirp-opt">
+                                                            <span className="card-label">Start slot</span>
+                                                            <input
+                                                                type="number"
+                                                                min={0}
+                                                                max={999}
+                                                                className="input-field sat-chirp-slot-input"
+                                                                value={htStartSlot}
+                                                                onChange={(e) => setHtStartSlot(Number(e.target.value))}
+                                                            />
+                                                        </label>
+                                                        <label className="sat-chirp-opt">
+                                                            <span className="card-label">Step</span>
+                                                            <select
+                                                                className="input-field"
+                                                                value={htStepHz}
+                                                                onChange={(e) => setHtStepHz(Number(e.target.value))}
+                                                            >
+                                                                <option value={5000}>5 kHz (HT)</option>
+                                                                <option value={2500}>2.5 kHz</option>
+                                                                <option value={0}>Exact (1 Hz)</option>
+                                                            </select>
+                                                        </label>
+                                                    </div>
+                                                    <div className="sat-alerts-btn-row">
+                                                        <button
+                                                            type="button"
+                                                            className="sat-ctrl-btn sat-ctrl-btn--primary"
+                                                            disabled={!htRows.length}
+                                                            onClick={() => {
+                                                                const csv = buildChirpCsv(htRows);
+                                                                const safe = String(satName || 'sat').replace(/[^A-Za-z0-9_-]/g, '');
+                                                                triggerFileDownload(`${safe}-chirp-5step.csv`, csv, 'text/csv;charset=utf-8');
+                                                            }}
+                                                        >
+                                                            <Download size={13} aria-hidden />
+                                                            <span>CHIRP .csv (5 ch)</span>
+                                                        </button>
+                                                        {onOpenBatchTools && (
+                                                            <button
+                                                                type="button"
+                                                                className="sat-ctrl-btn"
+                                                                onClick={() => {
+                                                                    onCloseModal();
+                                                                    onOpenBatchTools('chirp');
+                                                                }}
+                                                            >
+                                                                <span>Multi-sat CHIRP…</span>
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {htRows.length > 0 ? (
+                                                    <div className="sat-chirp-table-wrap">
+                                                        <table className="sat-chirp-table mono">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Loc</th>
+                                                                    <th>Name</th>
+                                                                    <th>Step</th>
+                                                                    <th>RX (MHz)</th>
+                                                                    <th>TX (MHz)</th>
+                                                                    <th>Tone</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {htRows.map((r) => (
+                                                                    <tr key={`${r.slot}-${r.name}`}>
+                                                                        <td>{r.slot}</td>
+                                                                        <td><strong>{r.name}</strong></td>
+                                                                        <td>{r.phase}</td>
+                                                                        <td>{formatMHz(r.rxHz, 3)}</td>
+                                                                        <td>{r.txHz ? formatMHz(r.txHz, 3) : '—'}</td>
+                                                                        <td>{r.ctcss ? `${r.ctcss.toFixed(1)} Hz` : '—'}</td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                ) : (
+                                                    <p className="sat-radio-empty">
+                                                        This channel has no downlink frequency to generate HT memories.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
                                 </>
                             )}
 
