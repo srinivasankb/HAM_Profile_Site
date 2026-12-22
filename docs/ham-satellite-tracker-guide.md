@@ -86,6 +86,7 @@ A client-side **Amateur Radio Satellite Tracker & Doppler Calculator** built for
 
 - **Doppler Accuracy**: Range rate \(\dot{\rho}\) is computed via centered finite differences (\(\Delta t = 1\text{ s}\)) of 3D Earth-Centered Fixed (ECF) slant range (`satellite.js` SGP4 + GMST Earth rotation + WGS-84 observer lat/lon/altitude). Downlink uses \(f_{\text{rx}} = f_0(1 - \dot{\rho}/c)\) and uplink uses \(f_{\text{tx}} = f_0(1 + \dot{\rho}/c)\), accurate to **< 0.5 Hz** on 2 m / 70 cm amateur bands.
 - **Transmitter Data**: Synced at build time from **SatNOGS DB** (`scripts/sync-sat-transmitters.mjs` → `public/sat-transmitters.json`) and filtered to active amateur-band transponders.
+- **TLE Fallback**: Live **CelesTrak** amateur JSON in the browser; if blocked (e.g. HTTP 403), the app loads **`/sat-catalog-fallback.json`** from this site. That file is refreshed on each build and daily via GitHub Actions from **[AMSAT daily bulletin](https://www.amsat.org/tle/daily-bulletin.txt)** (`data/sat-amsat-daily-bulletin.txt` + parsed JSON). AMSAT cannot be fetched cross-origin from the browser.
 - **Keyboard Shortcuts**:
   - `↑` / `↓` — Previous / Next pass (when pass list is focused)
   - `Home` / `End` — First / Last pass

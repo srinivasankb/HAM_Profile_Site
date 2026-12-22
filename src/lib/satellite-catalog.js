@@ -1,12 +1,13 @@
 import popularNames from '../data/popular-satellites.json';
 import noradAliases from '../data/satellite-norad-aliases.json';
-import { AMSAT_DAILY_BULLETIN_URL, parseAmsatDailyBulletin } from './amsat-tle.js';
-
 /** CelesTrak GP amateur radio group (OMM JSON). */
 export const CELESTRAK_AMATEUR_URL =
     'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=json';
 
-const CACHE_KEY = 'vu35kb-sat-catalog-v2';
+/** Same-origin snapshot from build-time sync (AMSAT / CelesTrak; avoids CORS). */
+export const SAT_CATALOG_FALLBACK_URL = '/sat-catalog-fallback.json';
+
+const CACHE_KEY = 'vu35kb-sat-catalog-v3';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 function readCache() {
@@ -94,17 +95,20 @@ async function fetchCelesTrakAmateurRecords() {
     return data;
 }
 
-async function fetchAmsatBulletinRecords() {
-    const response = await fetch(AMSAT_DAILY_BULLETIN_URL);
+async function fetchBundledCatalogRecords() {
+    const response = await fetch(SAT_CATALOG_FALLBACK_URL);
     if (!response.ok) {
-        throw new Error(`AMSAT bulletin HTTP ${response.status}`);
+        throw new Error(`bundled catalog HTTP ${response.status}`);
     }
-    const text = await response.text();
-    const records = parseAmsatDailyBulletin(text);
-    if (!records.length) {
-        throw new Error('AMSAT bulletin contained no TLE sets');
+    const payload = await response.json();
+    const records = payload?.satellites;
+    if (!Array.isArray(records) || !records.length) {
+        throw new Error('bundled catalog empty');
     }
-    return records;
+    return {
+        records,
+        catalogSource: payload.catalogSource === 'amsat' ? 'amsat' : 'bundled',
+    };
 }
 
 async function fetchAmateurCatalogRecords() {
@@ -113,11 +117,10 @@ async function fetchAmateurCatalogRecords() {
         return { records: data, catalogSource: 'celestrak' };
     } catch (celestrakError) {
         try {
-            const data = await fetchAmsatBulletinRecords();
-            return { records: data, catalogSource: 'amsat' };
-        } catch (amsatError) {
+            return await fetchBundledCatalogRecords();
+        } catch (bundledError) {
             throw new Error(
-                `CelesTrak unavailable (${celestrakError.message}); AMSAT fallback failed (${amsatError.message})`,
+                `CelesTrak unavailable (${celestrakError.message}); bundled TLE fallback failed (${bundledError.message})`,
             );
         }
     }

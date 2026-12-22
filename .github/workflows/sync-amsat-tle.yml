@@ -1,0 +1,44 @@
+# Refresh AMSAT daily bulletin + parsed fallback catalog committed in-repo.
+# Browsers load /sat-catalog-fallback.json when live CelesTrak is blocked.
+name: Sync AMSAT TLE fallback
+
+on:
+  schedule:
+    # AMSAT keps update daily; run shortly after typical bulletin refresh (UTC).
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-amsat-tle
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Fetch AMSAT bulletin and update fallback catalog
+        run: npm run sync:sat-catalog -- --amsat-only
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/sat-catalog-fallback.json data/sat-amsat-daily-bulletin.txt
+          if git diff --staged --quiet; then
+            echo "No TLE changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(sat): refresh AMSAT TLE fallback"
+          git push
